@@ -177,15 +177,30 @@ export const world = {
     ['n', 'Je te le dis pour que tu saches qui je veux délivrer.'],
     ['n', 'Si tu me laisses la der, ne me regarde pas partir. Regarde ton fils.', 'look:n:cradle'],
   ],
-  'h.talkF.afraid': [
+  'h.talkF.open': [
     ['f', 'Je voulais te dire.', 'cam:f', 'look:f:table'],
     ['f', 'Le jour de ton enterrement, c’est moi qui ai porté la croix devant. Le père me l’a commandé. Je l’ai portée.'],
     ['f', 'J’ai porté tout ce qu’il m’a mis dans les mains.'],
-    ['-', 'Il attend que tu lui demandes quoi. Tu n’as pas de question en main : seulement des cartes.'],
+    ['-', 'Il s’arrête là. Il n’a pas levé de der : rien ne l’oblige à finir.'],
+  ],
+  'h.talkF.say': [
+    ['v', 'Dis-le.'],
+    ['-', 'Il regarde ses mains. Il les retourne, comme si la chose y était restée.', 'cam:f'],
+    ['f', 'C’est moi qui ai changé les chandelles.', 'look:f:player'],
+    ['f', 'Tu étais sorti chercher du bois. Il m’a regardé, il a regardé les chandelles. Il n’a même pas eu besoin de le dire.'],
+    ['f', 'Personne ne me le demande au jeu. Je te le dis quand même. Ça compte, si c’est dit sans y être forcé ?'],
+    ['-', 'Tu ne peux pas mentir. Tu cherches donc une réponse vraie.'],
+    ['v', 'Ça compte davantage.'],
+    ['f', 'Alors c’est à moi de m’asseoir en face de toi, à minuit. Pas à elles. Je vais jouer pour ça.', 'look:f:player'],
+    ['-', 'Il se redresse. C’est la première fois de la nuit qu’il a l’air d’avoir son âge, et non celui qu’on lui a laissé.'],
+  ],
+  'h.talkF.silent': [
+    ['-', 'Tu le laisses se taire. Tu n’as pas de question en main : seulement des cartes.', 'cam:f'],
     ['f', 'Garde-la, Yann. Je t’en prie.', 'look:f:player'],
+    ['-', 'Il n’a pas dit quoi. Tu sais quoi.'],
   ],
   'h.talkF.atoned': [
-    ['f', 'Je voulais te dire.', 'cam:f', 'look:f:player'],
+    ['f', 'Je voulais te dire encore.', 'cam:f', 'look:f:player'],
     ['f', 'Le jour de ton enterrement, c’est moi qui ai porté la croix devant. Le père me l’a commandé. Je l’ai portée.'],
     ['f', 'C’est la dernière chose que j’ai faite pour lui. Laisse-moi m’asseoir à minuit. Ce sera la première que je ferai pour moi.'],
   ],
@@ -233,7 +248,7 @@ export const barks = {
   ],
   'naig.seek.reply': [['n', 'Je l’ai vu.']],
   'marjan.block': [
-    ['n', 'Vous n’aviez pas à la prendre, Marjan.'],
+    ['n', 'Vous n’aviez pas à la prendre, Marjan.', 'cam:n', 'label:m:name'],
   ],
   'marjan.block.reply': [['m', 'Elle était à prendre.']],
   'fanch.push': [

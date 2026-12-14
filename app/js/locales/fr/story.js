@@ -304,7 +304,10 @@ export const story = {
     ['n', 'Je veux la plus courte chandelle, Yann. Je te le dis en face, pour que tu ne croies pas que je joue mal.', 'cam:n', 'look:n:player'],
     ['m', 'Et moi je te dis qu’elle ne l’aura pas tant qu’il me restera une carte.', 'cam:m', 'look:m:n'],
     ['-', 'Elles se regardent. C’est la première fois de la soirée que personne ne te regarde.', 'cam:wide'],
-    ['n', 'À moi de donner.', 'cam:table'],
+  ],
+  'd7.open': [
+    ['n', 'À moi de donner.', 'cam:n'],
+    ['-', 'Elle bat les cartes en te regardant. Elle ne fredonne plus du tout.', 'cam:table', 'music:room'],
   ],
   'd8.open': [
     ['m', 'La dernière avant minuit. Elle coûte trois crans. C’est au Veilleur de la donner.', 'cam:m', 'look:m:player'],
@@ -329,7 +332,7 @@ export const story = {
   'mid.finalist.2': [
     ['m', 'La plus courte est à moi.', 'cam:m', 'look:m:player'],
     ['-', 'Elle pose le couteau. Elle s’assoit en face de toi, droite, comme à l’église.'],
-    ['n', 'Non. Marjan, non !', 'cam:n'],
+    ['n', 'Non. Marjan, non !', 'cam:n', 'label:m:name'],
     ['m', 'C’est mesuré.', 'cam:m'],
   ],
   'mid.finalist.3': [

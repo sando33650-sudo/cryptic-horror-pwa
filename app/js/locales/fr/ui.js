@@ -141,6 +141,8 @@ export const ui = {
   'c.lift': 'Soulever le drap',
   'c.leave': 'Ne pas y toucher',
   'c.mem.play': 'Jouer la carte',
+  'c.talkF.say': 'Dis-le.',
+  'c.talkF.silent': '(Le laisser se taire.)',
 
   // ── Pause et réglages ──
   'pause.title': 'La veillée attend',

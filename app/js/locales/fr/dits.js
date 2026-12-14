@@ -17,7 +17,7 @@ export const questions = {
   'm.man': 'Qui était-il, pour vous ?',
   'm.four': 'Pourquoi faut-il être quatre ?',
   'm.veilleur': 'Qui est le Veilleur, dans vos règles ?',
-  'm.katell': 'Qui veilliez-vous, l’an dernier ?',
+  'm.katell': 'Qui d’autre a-t-on veillé sur ce banc ?',
   'm.pray': 'Pour qui priez-vous en jouant ?',
   'm.saw': 'Tu l’as vu faire ?',
   'm.why': 'Pourquoi veux-tu la plus courte ?',
@@ -46,6 +46,8 @@ export const dits = {
     ['m', 'Il n’y a plus de question que la règle permette. Le dit reste dû.', 'cam:m'],
     ['-', 'Une vérité due, qu’on ne réclame pas. Elle reste sur la table avec les cartes.'],
   ],
+  'dit.more.1': [['m', 'Il reste un dit à devoir. Demande encore.', 'cam:m', 'look:m:player']],
+  'dit.more.2': [['m', 'Trois crans, trois dits. Il en reste deux. Demande.', 'cam:m', 'look:m:player']],
   'dit.notch.1': [['-', 'La vieille prend le couteau. Un cran de cire tombe sur la table. Elle le pousse du doigt vers le banc.', 'sfx:knife', 'cam:table']],
   'dit.notch.2': [['-', 'Le couteau. Deux crans, cette fois.', 'sfx:knife', 'cam:table']],
   'dit.notch.3': [['-', 'Le couteau. Trois crans. La flamme descend d’un coup, comme quelqu’un qui s’assoit.', 'sfx:knife', 'cam:table']],
@@ -292,6 +294,10 @@ export const dits = {
     ['-', 'Personne ne la relève.', 'cam:wide'],
   ],
   'dit.v.struck': [['-', 'Vous ouvrez la bouche pour le dire. Cela ne vient pas.']],
+  'dit.v.spent': [
+    ['m', 'Vous avez dit ce que vous saviez dire. Le reste, vous ne le savez pas encore.', 'cam:m', 'look:m:player'],
+    ['-', 'Elle a dit : pas encore.'],
+  ],
   'dit.v.relit': [['-', 'Votre chandelle. Vous auriez juré qu’on lui avait ôté de la cire.', 'cam:table']],
 
   // ── Acte III : la der du Veilleur rallume ──
