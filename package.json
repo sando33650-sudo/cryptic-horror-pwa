@@ -1,0 +1,15 @@
+{
+  "name": "la-derniere-levee",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Jeu narratif PWA — sources, tests et outils.",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.mjs",
+    "sim": "node tools/sim-balance.mjs",
+    "serve": "node tools/serve.mjs",
+    "precache": "node tools/build-precache.mjs",
+    "e2e": "node tests/e2e/run.mjs"
+  },
+  "license": "UNLICENSED"
+}
