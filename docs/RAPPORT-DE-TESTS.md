@@ -43,8 +43,8 @@ Commande : `node tools/sim-balance.mjs 120` (environ 100 ms par veillée simulé
 
 Des centaines de veillées complètes sont jouées par des joueurs automatiques de styles opposés (prudent,
 offensif, opportuniste…), avec le moteur réel. Ces simulations ont servi à corriger l'équilibrage en cours de
-développement (un des personnages dominait une phase du jeu, un autre n'arrivait presque jamais à un moment
-clef) puis à vérifier le résultat. Constats généraux :
+développement (le joueur fixe concluait la plupart des donnes du début, un personnage n'arrivait presque
+jamais à un moment clef) puis à vérifier le résultat. Constats généraux :
 
 - une veillée compte environ **90 décisions** du joueur et une centaine de passages de texte ;
 - aucun style de jeu n'obtient toujours la même issue ; la situation finale dépend nettement des choix ;

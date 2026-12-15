@@ -64,10 +64,11 @@ styles opposés. Corrections apportées grâce à lui :
 
 | Constat | Correction |
 |---|---|
-| Dans la donne d'essai, certaines façons de jouer menaient à un résultat contraire au récit | Donne rendue robuste, puis vérifiée par parcours exhaustif de toutes les façons de la jouer (test unitaire) |
-| Un personnage dominait la première moitié de la soirée ; un autre n'arrivait presque jamais à un moment clef | Tempéraments de jeu réajustés ; les trois personnages comptent désormais selon la façon de jouer |
-| Dans de rares soirées, une situation prévue par le récit ne se produisait pas | Une branche narrative spécifique a été écrite pour ce cas, au lieu de forcer le hasard |
-| Le nombre de moments de parole variait trop d'une soirée à l'autre | Règle ajustée dans le dernier tiers ; 8,6 à 10,1 en moyenne selon le style de jeu |
+| La donne d'essai devait aboutir au même résultat quelle que soit la façon de la jouer | Conduite des adversaires fixée pour cette donne, puis vérification par parcours exhaustif (test unitaire) |
+| Dans le premier tiers, le joueur fixe concluait la plupart des donnes (63 à 77 %) : les personnages parlaient trop peu | Tempéraments de jeu réajustés : 40 à 53 % |
+| Un des personnages n'arrivait presque jamais à un moment clef (3 à 8 % des soirées) | Sa conduite a été revue : 6 à 15 % — rare, pas inaccessible |
+| Trop peu de moments de parole (7,4 par soirée en moyenne) | Règle ajustée dans le dernier tiers : 8,6 à 10 selon le style de jeu |
+| Une situation rare (jusqu'à 8 % des soirées) sort du cas général | Elle a sa propre branche écrite, au lieu d'un hasard forcé |
 
 Mesures finales : environ 90 décisions et une centaine de passages par soirée ; aucune soirée bloquée ; aucune
 issue obtenue systématiquement, quel que soit le style.
