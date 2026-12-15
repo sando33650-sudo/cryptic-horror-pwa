@@ -217,9 +217,9 @@ textarea.code { width: 100%; min-height: 120px; background: #100c09; color: var(
   #bark { top: 16%; }
 }
 @media (min-width: 900px) and (min-height: 700px) {
-  :root { --cw: clamp(70px, 8.4vmin, 108px); }
-  #trick { width: 520px; }
-  #mort-hand, #open-hand { --cws: clamp(48px, 5.4vmin, 72px); }
+  :root { --cw: clamp(76px, 10.5vmin, 120px); }
+  #trick { width: 560px; }
+  #mort-hand, #open-hand { --cws: clamp(52px, 6.4vmin, 78px); }
 }
 
 /* ── accessibilité ── */

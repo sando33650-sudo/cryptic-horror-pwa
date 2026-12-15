@@ -153,7 +153,11 @@ export class Screens {
         this.audio.unlock().then(() => this.audio.testFire());
       });
       this.slider(root, 'set.vol.master', 'master');
-      this.btn(root, 'warn.sound.on', 'primary', () => done(true));
+      this.btn(root, 'warn.sound.on', 'primary', () => {
+        this.set.sound = true;
+        this.audio.unlock(); // dans le geste même : c'est ce qu'exige Safari pour autoriser le son
+        done(true);
+      });
       this.btn(root, 'warn.sound.off', '', () => done(false));
     });
     this.audio.stopTest();

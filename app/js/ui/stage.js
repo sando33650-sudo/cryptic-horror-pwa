@@ -183,7 +183,10 @@ export class Stage {
   viewOf(c) {
     const s = Math.min(this.W / c.w, this.H / c.h);
     const ay = this.play ? Math.min(c.ay, 0.27) : c.ay;
-    return { s, x0: c.x - this.W / 2 / s, y0: c.y - (this.H * ay) / s };
+    let y0 = c.y - (this.H * ay) / s;
+    // Pendant la donne, les visages restent visibles sous la barre du haut, quel que soit le format d'écran.
+    if (this.play && c.x < 2000) y0 = Math.min(y0, 330 - 58 / s);
+    return { s, x0: c.x - this.W / 2 / s, y0 };
   }
 
   update(dt) {

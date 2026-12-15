@@ -76,6 +76,8 @@ export class GameUi {
     this.barks = [];
     this.barking = false;
     this.capTimer = 0;
+    // Essais automatisés uniquement : permet d'écouler le temps plus vite (sans effet pour le joueur).
+    this.timeScale = Number(globalThis.__ldlTimeScale) > 0 ? Number(globalThis.__ldlTimeScale) : 1;
 
     this.onDocClick = (e) => {
       if (!this.tap || this.paused) return;
@@ -135,7 +137,7 @@ export class GameUi {
   async sleep(ms) {
     if (ms > 0) {
       await this.wait((res) => {
-        const id = setTimeout(res, ms);
+        const id = setTimeout(res, ms / this.timeScale);
         return () => clearTimeout(id);
       });
     }
@@ -459,7 +461,7 @@ export class GameUi {
           b.innerHTML = html(o.text) + (o.struck ? `<span class="sr-only"> — ${esc(t('dit.struck'))}</span>` : '');
           if (o.struck) b.setAttribute('aria-disabled', 'true');
           b.addEventListener('click', () => {
-            if (performance.now() - t0 < 320 || this.paused) return;
+            if (performance.now() - t0 < 320 / this.timeScale || this.paused) return;
             if (o.struck) {
               this.shake(b);
               return;
@@ -534,7 +536,7 @@ export class GameUi {
           b.className = 'choice';
           b.innerHTML = html(h.text);
           b.addEventListener('click', () => {
-            if (performance.now() - t0 < 320 || this.paused) return;
+            if (performance.now() - t0 < 320 / this.timeScale || this.paused) return;
             if (armed === h.id) {
               res(h.id);
               return;
@@ -740,18 +742,20 @@ export class GameUi {
     this.updateFans(d);
     const given = this.el.mortHand.querySelector(`[data-card="${ev.give}"]`);
     if (given) given.classList.add('given');
-    if (ev.dealer === 0) {
-      const got = this.el.hand.querySelector(`[data-card="${ev.take}"]`);
-      if (got) got.classList.add('pick');
-    }
+    const got = ev.dealer === 0 ? this.el.hand.querySelector(`[data-card="${ev.take}"]`) : null;
+    if (got) got.classList.add('pick');
     const a = cardNameThe(ev.give);
     const b = cardNameThe(ev.take);
     const s = ev.dealer === 0 ? t(this.tu ? 'table.swap.you.tu' : 'table.swap.you', { a, b }) : t('table.swap.ai', { who: this.seatName(ev.dealer), a, b });
     this.setHint(s);
     this.pushLog('', typo(s), false, true);
     this.audio.sfx('card');
-    await this.sleep(this.pace(2600));
-    if (given) given.classList.remove('given');
+    try {
+      await this.sleep(this.pace(2600));
+    } finally {
+      if (given) given.classList.remove('given');
+      if (got) got.classList.remove('pick');
+    }
   }
 
   async onPlay(ev, tb) {

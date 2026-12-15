@@ -6,7 +6,7 @@
 // pleine veillée. La partie est enregistrée ailleurs (localStorage / IndexedDB) et n'est pas concernée.
 
 /* PRECACHE:BEGIN (bloc écrit par tools/build-precache.mjs — ne pas modifier à la main) */
-const VERSION = '1.0.0-e46b9b46a7';
+const VERSION = '1.0.0-a79eed566b';
 const FILES = [
   './',
   'assets/fonts/IMFellEnglish-400.woff2',

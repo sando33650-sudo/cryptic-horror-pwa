@@ -192,7 +192,8 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 // Le son ne peut démarrer que sur un geste : chaque toucher s'assure qu'il est lancé.
-document.addEventListener('click', () => audio.unlock(), true);
+// (Pas avant que le joueur ait choisi de jouer avec ou sans le son.)
+document.addEventListener('click', () => settings.warned && audio.unlock(), true);
 const resumeBtn = $('audio-resume');
 audio.onBlocked = (blocked) => {
   resumeBtn.hidden = !blocked;

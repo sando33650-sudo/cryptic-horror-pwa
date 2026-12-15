@@ -82,6 +82,7 @@ export async function runBot(page, { until, maxSteps = 6000, seed = 1, pick, onS
       let k = pick ? pick(sc, explore ? 'explore' : 'choice', open) : null;
       if (k == null) k = open[rnd(open.length)].k;
       const btn = page.locator('#choices .choice').nth(k);
+      await page.waitForTimeout(60); // le jeu ignore les touchers trop précoces (garde-fou contre le double toucher)
       await btn.click();
       if (explore) {
         await btn.click();
