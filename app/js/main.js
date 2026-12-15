@@ -40,7 +40,7 @@ const app = {
   },
   importSave(save) {
     app.save = save;
-    storage.writeSave(save);
+    return storage.writeSave(save);
   },
   resetAll() {
     app.save = null;
@@ -55,12 +55,51 @@ const today = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-/** La coda n'existe que le 31 décembre ou le 1ᵉʳ janvier, et jamais le jour même où la veillée s'est achevée. */
+/** Nuit de la Saint-Sylvestre à laquelle appartient une date (31 décembre → son année, 1ᵉʳ janvier → la précédente), ou null. */
+function sylvestre(y, m, d) {
+  if (m === 12 && d === 31) return y;
+  if (m === 1 && d === 1) return y - 1;
+  return null;
+}
+
+/** La coda n'existe que le 31 décembre ou le 1ᵉʳ janvier, et jamais la nuit même où la veillée s'est achevée. */
 function codaOpen(save) {
   if (!save || !save.done) return false;
   const d = new Date();
-  const day = (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1);
-  return day && save.notes && save.notes.doneAt !== today();
+  const night = sylvestre(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  if (night === null) return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((save.notes && save.notes.doneAt) || '');
+  return !m || sylvestre(+m[1], +m[2], +m[3]) !== night;
+}
+
+// ── écran maintenu allumé pendant la veillée (au mieux : sans effet si le navigateur ne le permet pas) ──
+let wakeLock = null;
+let wakeWanted = false;
+async function keepAwake(on) {
+  wakeWanted = on;
+  try {
+    if (on && !wakeLock && !document.hidden && navigator.wakeLock) {
+      const w = await navigator.wakeLock.request('screen');
+      w.addEventListener('release', () => {
+        if (wakeLock === w) wakeLock = null;
+      });
+      if (wakeWanted) wakeLock = w;
+      else w.release().catch(() => {});
+    } else if (!on && wakeLock) {
+      const w = wakeLock;
+      wakeLock = null;
+      await w.release();
+    }
+  } catch {
+    wakeLock = null;
+  }
+}
+
+let saveWarned = false;
+function writeSave(save) {
+  if (storage.writeSave(save) || saveWarned) return;
+  saveWarned = true;
+  screens.toast(t('save.failed'));
 }
 
 function showTitleScene(save) {
@@ -89,13 +128,15 @@ async function play(save) {
     store: {
       write(s) {
         app.save = s;
-        storage.writeSave(s);
+        writeSave(s);
         refreshTopbar(s);
       },
     },
   });
   app.ui = ui;
   app.director = director;
+  storage.persist(); // demande (sans invite) que ce stockage ne soit pas purgé
+  keepAwake(true);
   screens.hide();
   stage.dawn = false;
   $('topbar').hidden = false;
@@ -119,6 +160,8 @@ async function play(save) {
     ui.abort();
     app.ui = null;
     app.director = null;
+    keepAwake(false);
+    storage.flush();
     $('topbar').hidden = true;
   }
   return finished;
@@ -128,6 +171,7 @@ async function play(save) {
 async function replay(passages) {
   const ui = new GameUi({ stage, audio, settings, text });
   app.ui = ui;
+  keepAwake(true);
   screens.hide();
   stage.setCam('black', true);
   audio.place('void');
@@ -140,6 +184,7 @@ async function replay(passages) {
   } finally {
     ui.abort();
     app.ui = null;
+    keepAwake(false);
     $('topbar').hidden = true;
   }
 }
@@ -149,12 +194,16 @@ async function openPause() {
   if (!ui || ui.paused) return;
   ui.setPaused(true);
   audio.duck(true);
+  keepAwake(false); // en pause, l'appareil peut se mettre en veille comme d'habitude
   const d = app.director;
   const boxOk = d && $('btn-box').style.visibility !== 'hidden';
   const a = await screens.pause({ backlog: () => ui.backlog, box: boxOk ? openBoxScreen : null });
   audio.duck(false);
   if (a === 'quit') ui.abort();
-  else ui.setPaused(false);
+  else {
+    ui.setPaused(false);
+    keepAwake(true);
+  }
 }
 
 function openBoxScreen() {
@@ -182,15 +231,21 @@ $('btn-box').addEventListener('click', openBox);
 window.addEventListener('resize', () => stage.resize());
 if (window.visualViewport) window.visualViewport.addEventListener('resize', () => stage.resize());
 document.addEventListener('visibilitychange', () => {
+  // Le récit ne s'écoule pas pendant que la page est cachée (appel, verrouillage, autre application).
+  if (app.ui) app.ui.setHeld(document.hidden);
   if (document.hidden) {
     stage.stop();
     audio.background(true);
+    storage.flush();
   } else {
     stage.resize();
     stage.start();
     audio.background(false);
+    if (wakeWanted) keepAwake(true);
+    pwa.check();
   }
 });
+window.addEventListener('pagehide', () => storage.flush());
 // Le son ne peut démarrer que sur un geste : chaque toucher s'assure qu'il est lancé.
 // (Pas avant que le joueur ait choisi de jouer avec ou sans le son.)
 document.addEventListener('click', () => settings.warned && audio.unlock(), true);
@@ -218,19 +273,26 @@ async function boot() {
     /* polices de secours */
   }
   for (;;) {
-    showTitleScene(app.save);
-    const a = await screens.title({ save: app.save, coda: codaOpen(app.save) });
-    if (a === 'reload') continue;
-    if (a === 'start') {
-      if (!settings.warned) await screens.warning();
-      await play(null);
-    } else if (a === 'resume') {
-      await play(app.save);
-    } else if (a === 'epilogue') {
-      const s = JSON.parse(app.save.s);
-      await replay(epilogueKeys(s).map((k) => text.passages[k]).filter(Boolean));
-    } else if (a === 'coda') {
-      await replay([[['@', '', 'music:epilogue']], text.codas[app.save.outcome] || []]);
+    try {
+      showTitleScene(app.save);
+      const a = await screens.title({ save: app.save, coda: codaOpen(app.save) });
+      if (a === 'reload') continue;
+      if (a === 'start') {
+        if (!settings.warned) await screens.warning();
+        await play(null);
+      } else if (a === 'resume') {
+        await play(app.save);
+      } else if (a === 'epilogue') {
+        const s = JSON.parse(app.save.s);
+        await replay(epilogueKeys(s).map((k) => text.passages[k]).filter(Boolean));
+      } else if (a === 'coda') {
+        await replay([[['@', '', 'music:epilogue']], text.codas[app.save.outcome] || []]);
+      }
+    } catch (e) {
+      // Aucune erreur ne doit laisser un écran noir : on la signale et on revient au titre.
+      console.error(e);
+      screens.toast(t('boot.error'));
+      await new Promise((r) => setTimeout(r, 900));
     }
   }
 }

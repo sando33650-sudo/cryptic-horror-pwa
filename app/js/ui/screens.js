@@ -5,6 +5,9 @@ import { t, html, typo, esc } from '../i18n.js';
 import { storage, exportCode, importCode } from '../platform/storage.js';
 import { QUESTIONS, NOTCHES } from '../core/night.js';
 
+// Ce qui se trouve sous un écran plein (rendu inerte tant que l'écran est ouvert).
+const UNDER = ['topbar', 'table', 'bottom', 'carton'];
+
 const el = (tag, cls, inner) => {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
@@ -34,6 +37,12 @@ export class Screens {
   show(builder, clear = false) {
     return new Promise((resolve) => {
       const ov = this.ov;
+      if (ov.hidden) {
+        // Ce qui est sous l'écran ne doit plus recevoir ni le toucher ni le lecteur d'écran.
+        const a = document.activeElement;
+        this.backTo = a && a !== document.body ? a : null;
+        for (const id of UNDER) document.getElementById(id)?.toggleAttribute('inert', true);
+      }
       ov.innerHTML = '';
       ov.classList.toggle('clear', clear);
       const root = el('div', 'screen' + (clear ? ' title-screen' : ''));
@@ -52,6 +61,16 @@ export class Screens {
   hide() {
     this.ov.hidden = true;
     this.ov.innerHTML = '';
+    for (const id of UNDER) document.getElementById(id)?.removeAttribute('inert');
+    const back = this.backTo;
+    this.backTo = null;
+    if (back && back.isConnected && !back.closest('[hidden]')) {
+      try {
+        back.focus({ preventScroll: true });
+      } catch {
+        /* rien */
+      }
+    }
   }
 
   btn(root, key, cls, onClick, raw = false) {
@@ -311,15 +330,17 @@ export class Screens {
           await navigator.clipboard.writeText(code);
           ok = true;
         } catch {
+          // Repli (anciens Safari) : sélection explicite, puis copie.
           ta.focus();
           ta.select();
           try {
+            ta.setSelectionRange(0, code.length);
             ok = document.execCommand('copy');
           } catch {
             ok = false;
           }
         }
-        if (ok) this.toast(t('set.export.copied'));
+        this.toast(t(ok ? 'set.export.copied' : 'set.export.manual'));
       });
       this.btn(root, 'set.export.share', '', async () => {
         const file = new File([code], 'la-derniere-levee.txt', { type: 'text/plain' });
@@ -328,8 +349,9 @@ export class Screens {
             await navigator.share({ files: [file] });
             return;
           }
-        } catch {
-          return; // partage annulé
+        } catch (e) {
+          if (e && e.name === 'AbortError') return; // partage annulé par le joueur
+          // toute autre erreur : on retombe sur le téléchargement
         }
         const a = document.createElement('a');
         a.href = URL.createObjectURL(file);
@@ -350,6 +372,8 @@ export class Screens {
         ta.setAttribute('aria-label', t('set.import'));
         ta.autocapitalize = 'off';
         ta.spellcheck = false;
+        // iOS : au départ du clavier, la page peut rester décalée.
+        ta.addEventListener('blur', () => window.scrollTo(0, 0));
         root.appendChild(ta);
         this.btn(root, 'set.import.do', 'primary', () => done(ta.value));
         this.btn(root, 'back', '', () => done(null));
@@ -361,8 +385,8 @@ export class Screens {
         continue;
       }
       if (this.app.getSave() && !(await this.confirm(t('set.import.confirm'), 'set.import.do', true))) return false;
-      this.app.importSave(save);
-      this.toast(t('set.import.ok'));
+      const ok = this.app.importSave(save);
+      this.toast(t(ok === false ? 'save.failed' : 'set.import.ok'));
       return true;
     }
   }
@@ -447,6 +471,8 @@ export class Screens {
     return this.show((root, done) => {
       root.appendChild(el('h2', '', html(t('about.title'))));
       for (const p of t('about.body')) this.para(root, p);
+      // Les sources ne sont nommées qu'une fois la veillée achevée : elles en disent trop avant.
+      if (this.app.getSave?.()?.done) this.para(root, t('about.sources'));
       root.appendChild(el('h3', '', html(t('about.licences'))));
       for (const p of t('about.licences.body')) this.para(root, p, 'small');
       this.para(root, t('set.version', { v: this.app.version }), 'small center');

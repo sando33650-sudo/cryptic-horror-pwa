@@ -46,9 +46,10 @@ export const dits = {
     ['m', 'Il n’y a plus de question que la règle permette. Le dit reste dû.', 'cam:m'],
     ['-', 'Une vérité due, qu’on ne réclame pas. Elle reste sur la table avec les cartes.'],
   ],
-  'dit.more.1': [['m', 'Il reste un dit à devoir. Demande encore.', 'cam:m', 'look:m:player']],
+  'dit.more.1': [['m', 'Il reste un dit. Demande encore.', 'cam:m', 'look:m:player']],
   'dit.more.2': [['m', 'Trois crans, trois dits. Il en reste deux. Demande.', 'cam:m', 'look:m:player']],
   'dit.notch.1': [['-', 'La vieille prend le couteau. Un cran de cire tombe sur la table. Elle le pousse du doigt vers le banc.', 'sfx:knife', 'cam:table']],
+  'dit.notch.1.again': [['-', 'Le couteau. Un cran.', 'sfx:knife', 'cam:table']],
   'dit.notch.2': [['-', 'Le couteau. Deux crans, cette fois.', 'sfx:knife', 'cam:table']],
   'dit.notch.3': [['-', 'Le couteau. Trois crans. La flamme descend d’un coup, comme quelqu’un qui s’assoit.', 'sfx:knife', 'cam:table']],
 
@@ -112,7 +113,7 @@ export const dits = {
   // ── Marjan ──
   'dit.m.man': [
     ['m', 'Mon homme. Quarante-six ans sous le même toit.', 'cam:m', 'look:m:mort'],
-    ['-', 'Elle n’a pas dit : mon mari. Elle n’a pas dit non plus qu’elle le pleurait.'],
+    ['-', 'Elle n’a pas dit qu’elle le pleurait.'],
   ],
   'dit.m.four': [
     ['m', 'Parce qu’il faut que quelqu’un vienne du dehors.', 'cam:m', 'look:m:player'],
@@ -157,7 +158,7 @@ export const dits = {
   ],
   'dit.n.song': [
     ['n', 'Une gwerz. Une complainte d’ici.', 'cam:n'],
-    ['n', 'Mon mari la chantait faux. Je la chante comme lui, pour ne pas l’oublier juste.', 'look:n:player'],
+    ['n', 'Mon mari la chantait faux. Je la chante faux, comme lui, pour me souvenir juste.', 'look:n:player'],
   ],
   'dit.n.look': [
     ['n', 'Parce que vous êtes assis à contre-jour, et que je cherche votre figure.', 'cam:n', 'look:n:player'],
@@ -167,7 +168,7 @@ export const dits = {
   'dit.n.der': [
     ['n', 'Parce que je la veux.', 'cam:n', 'look:n:player'],
     ['n', 'La plus courte chandelle s’assoit en face de vous, à minuit. Je veux m’asseoir en face de vous.'],
-    ['-', 'En face de vous. Pas : en face du mort. Vous retournez la phrase dans votre tête. Elle ne change pas.'],
+    ['-', 'Vous retournez la phrase dans votre tête. Elle ne change pas.'],
   ],
   'dit.n.child': [
     ['n', 'Yannig.', 'cam:n', 'look:n:cradle'],
@@ -234,12 +235,13 @@ export const dits = {
     ['n', 'C’est la seule chose qu’il ait écrite de sa vie. Lisez-la. Tout l’homme est dedans.', 'look:n:player'],
   ],
   'dit.g.3.c': [
-    ['n', 'Le jour où j’ai su, je suis allée devant lui avec ton fils dans les bras. Je n’ai rien dit.', 'cam:n', 'look:n:mort'],
+    ['n', 'Le jour où j’ai su, je suis allée devant lui, grosse de ton fils. Je n’ai rien dit.', 'cam:n', 'look:n:mort'],
     ['n', 'Il a dit : « La chandelle est où elle est. » Puis il a pris son couteau, et il l’a écrit dans la boîte, pour ne plus avoir à le redire.'],
   ],
   'dit.g.empty': [
-    ['-', 'Celui que vous désignez cherche, et ne trouve plus rien de vrai à dire qui n’ait été dit.'],
-    ['m', 'On a fait le tour de l’homme.', 'cam:m'],
+    ['m', 'La der est au Mort.', 'cam:mort', 'look:m:mort'],
+    ['-', 'Ils se regardent. Chacun a dit de lui ce qu’il pouvait dire à cette heure.', 'cam:wide'],
+    ['m', 'Le cran tombe quand même.', 'cam:m'],
   ],
 
   // ── Le Veilleur doit un dit (avant d’être nommé) ──
@@ -296,7 +298,6 @@ export const dits = {
   'dit.v.struck': [['-', 'Vous ouvrez la bouche pour le dire. Cela ne vient pas.']],
   'dit.v.spent': [
     ['m', 'Vous avez dit ce que vous saviez dire. Le reste, vous ne le savez pas encore.', 'cam:m', 'look:m:player'],
-    ['-', 'Elle a dit : pas encore.'],
   ],
   'dit.v.relit': [['-', 'Votre chandelle. Vous auriez juré qu’on lui avait ôté de la cire.', 'cam:table']],
 

@@ -31,6 +31,7 @@ export const hotspots = {
 export const world = {
   'int.prompt': [['-', 'Avant la donne suivante, vous avez le temps d’une chose. D’une seule.', 'cam:wide']],
   'int.prompt.tu': [['-', 'Avant la donne suivante, tu as le temps d’une chose. D’une seule.', 'cam:wide']],
+  'int.prompt.again': [['-', 'Une chose. Une seule.', 'cam:wide']],
   'int.prompt.last': [['-', 'Il est minuit moins peu. Tu as le temps d’une dernière chose.', 'cam:wide']],
   'int.back': [['m', 'On reprend.', 'cam:table']],
 
@@ -105,14 +106,14 @@ export const world = {
   'h.bowl': [
     ['-', 'Devant vous, depuis le début, une écuelle de lait et trois crêpes sous un linge. Personne d’autre n’est servi.', 'cam:table'],
     ['-', 'Dans toute la salle, c’est le seul vase qu’on n’ait ni vidé ni couvert.'],
-    ['v', 'Ce n’est pas pour moi ?'],
+    ['v', 'C’est pour lui ?'],
     ['m', 'C’est pour vous.', 'cam:m'],
     ['-', 'Vous goûtez. Cela n’a le goût de rien.'],
     ['-', 'Vous voulez dire que c’est bon. Cela ne vient pas. Vous dites merci : cela, vous le pouvez.'],
   ],
   'h.litclos': [
     ['-', 'Un lit-clos, contre le mur, portes entrouvertes. Le chêne est sculpté de roues et de cœurs.', 'cam:litclos'],
-    ['-', 'Au fronton, au couteau : Y. RIOU — A. KERDU — 1912. Un lit de noces. Il n’a pas deux ans.'],
+    ['-', 'Au fronton, au couteau : Y. RIOU — A. KERVELLA — 1912. Un lit de noces. Il n’a pas deux ans.'],
     ['-', 'Sur la planche du dedans, un chapeau rond à rubans, brossé. Il n’y a pas un grain de poussière dessus, et personne ne le porte.'],
   ],
   'h.mirror': [
@@ -124,14 +125,14 @@ export const world = {
   'h.mirror2.lift': [
     ['-', 'Vous soulevez un coin du drap.', 'sfx:cloth'],
     ['-', 'La glace montre la salle : le feu, la table, les cinq chandelles. La jeune femme. Le garçon. La vieille, qui se lève.'],
-    ['-', 'La chaise du bout est tirée. Il n’y a personne dessus.', 'sfx:silence', 'wait:1800'],
+    ['-', 'Et devant la glace, là où vous vous tenez : un coin de drap noir, qui se soulève tout seul.', 'sfx:silence', 'wait:1800'],
     ['m', 'Je vous avais dit de ne pas vous y chercher.', 'cam:m'],
     ['-', 'Elle a rabattu le drap. Sa main tremble. Pas la vôtre.', 'sfx:cloth'],
   ],
   'h.mirror2.leave': [['-', 'Vous n’y touchez pas. Vous ne tenez pas à savoir ce que vous y chercheriez.', 'cam:wide']],
   'h.cradle': [
     ['-', 'Un berceau de chêne, près du feu. Le bois grince quand le pied le pousse.', 'cam:cradle', 'sfx:cradle'],
-    ['-', 'Vous connaissez ce grincement. Vous l’avez pris, tout à l’heure, pour celui du dehors.'],
+    ['-', 'Vous connaissez ce grincement. C’est celui du dehors, en plus petit.'],
     ['-', 'L’enfant ne dort pas. Il vous regarde avec le sérieux des très petits.'],
     ['n', 'Il s’appelle Yannig.', 'cam:n', 'look:n:player'],
     ['n', 'Comme son père.'],
@@ -191,7 +192,7 @@ export const world = {
     ['f', 'Personne ne me le demande au jeu. Je te le dis quand même. Ça compte, si c’est dit sans y être forcé ?'],
     ['-', 'Tu ne peux pas mentir. Tu cherches donc une réponse vraie.'],
     ['v', 'Ça compte davantage.'],
-    ['f', 'Alors c’est à moi de m’asseoir en face de toi, à minuit. Pas à elles. Je vais jouer pour ça.', 'look:f:player'],
+    ['f', 'Alors c’est à moi de m’asseoir en face de toi, à minuit. Pas à elles.', 'look:f:player'],
     ['-', 'Il se redresse. C’est la première fois de la nuit qu’il a l’air d’avoir son âge, et non celui qu’on lui a laissé.'],
   ],
   'h.talkF.silent': [
@@ -265,15 +266,15 @@ export const barks = {
   'tell.hum': [['-', 'Elle ne fredonne plus.']],
   'tell.drum': [['-', 'Les doigts du garçon tambourinent sur le bois.']],
   'tell.lips': [['-', 'Les lèvres de la vieille remuent sans bruit.']],
-  'idle.1': [
+  'tell.drum.tu': [['-', 'Les doigts de Fañch tambourinent sur le bois.']],
+  'tell.lips.tu': [['-', 'Les lèvres de ta mère remuent sans bruit.']],
+  // Quand le joueur tarde : chaque ligne doit pouvoir se lire seule. « idle » avant le nom, « idle.tu » après.
+  'idle': [
     ['m', 'Prenez votre temps. La nuit est longue.'],
     ['-', 'Le feu claque. On vous attend sans vous presser.'],
-  ],
-  'idle.2': [
     ['f', 'On n’a pas toute la nuit.'],
-    ['-', 'Personne ne rit.'],
   ],
-  'idle.3': [
+  'idle.tu': [
     ['n', 'Prends ton temps. C’est tout ce qui nous reste.'],
     ['-', 'Ils attendent. Ils t’ont attendu un an.'],
   ],

@@ -21,7 +21,7 @@ export const pwa = {
     });
     if (!('serviceWorker' in nav) || location.protocol === 'file:') return;
     nav.serviceWorker
-      .register('sw.js')
+      .register('sw.js', { updateViaCache: 'none' })
       .then((reg) => {
         this.reg = reg;
         const watch = (w) => {
@@ -41,6 +41,14 @@ export const pwa = {
       .catch(() => {
         /* hors HTTPS ou navigateur sans service worker : le jeu marche, sans le hors-connexion */
       });
+  },
+
+  /** Regarde s'il existe une version plus récente (au plus une fois par demi-heure ; rien n'est appliqué sans le joueur). */
+  check() {
+    const now = Date.now();
+    if (!this.reg || now - (this.checkedAt || 0) < 30 * 60 * 1000) return;
+    this.checkedAt = now;
+    this.reg.update().catch(() => {});
   },
 
   prompt() {

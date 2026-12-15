@@ -138,12 +138,19 @@ test('changer deux chandelles de place change qui s’assoit à minuit', async (
   assert.ok(!none.s.flags.swapped);
   const f0 = none.s.finalist;
   if (f0 != null) {
-    const other = [1, 2, 3].find((x) => x !== f0);
-    const id = [f0, other].sort().join('-');
-    const sw = await run(id);
-    assert.deepEqual(sw.s.flags.swapped, [f0, other].sort());
-    assert.equal(sw.s.finalist, other);
-    assert.ok(sw.ui.log.passages.includes('mid.swapped'));
+    // On échange la plus courte avec une chandelle plus haute : la règle (plus courte, puis der la plus récente)
+    // doit alors désigner quelqu'un d'autre, exactement celui que donne le calcul sur les chandelles échangées.
+    const other = [1, 2, 3].find((x) => x !== f0 && none.s.candles[x] > none.s.candles[f0]);
+    if (other != null) {
+      const id = [f0, other].sort().join('-');
+      const sw = await run(id);
+      assert.deepEqual(sw.s.flags.swapped, [f0, other].sort());
+      const candles = { ...none.s.candles, [f0]: none.s.candles[other], [other]: none.s.candles[f0] };
+      assert.deepEqual(sw.s.candles, candles);
+      assert.equal(sw.s.finalist, shortest({ candles, lastDer: none.s.lastDer }));
+      assert.notEqual(sw.s.finalist, f0);
+      assert.ok(sw.ui.log.passages.includes('mid.swapped'));
+    }
   }
   assert.ok(a.s.flags.finished && b.s.flags.finished);
 });

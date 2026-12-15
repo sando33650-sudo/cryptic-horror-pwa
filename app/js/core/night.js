@@ -18,7 +18,7 @@ import {
   winningPlay,
 } from './rules.js';
 import { utilityFrom, chooseCard, chooseSwap } from './ai.js';
-import { dealFinal, dealMemory, forcingMove, openMove } from './final.js';
+import { dealFinal, dealMemory, forcingMove, forcingMoves, openMove } from './final.js';
 
 export const NOTCHES = 12;
 export const HAND = 6;
@@ -99,7 +99,10 @@ export const QUESTION_TOTAL = Object.values(QUESTIONS).reduce((a, l) => a + l.le
 /** Les questions offertes à cet instant (trois au plus) : celles de l'acte d'abord, puis les plus anciennes. */
 export function availableQuestions(s, seat, notes = {}) {
   const act = s.act;
-  const open = QUESTIONS[seat].filter((q) => q.act <= act && !s.asked.includes(q.id) && (!q.need || q.need(s, notes)));
+  // Après le nom, on ne repropose pas les questions d'avant : c'est un étranger qui les posait.
+  const open = QUESTIONS[seat].filter(
+    (q) => (act >= 3 ? q.act === 3 : q.act <= act) && !s.asked.includes(q.id) && (!q.need || q.need(s, notes)),
+  );
   open.sort((a, b) => b.act - a.act);
   return open.slice(0, 3).map((q) => q.id);
 }
@@ -132,6 +135,12 @@ const QUESTION_EFFECTS = {
  */
 export function persona(s, seat) {
   const act = s.act;
+  if (s.donne === 1 && act === 1) {
+    // La première donne : on veut entendre l'étranger. Tous lui poussent la der.
+    const want = { 1: { 0: 6, 1: -10, 2: -3, 3: -3, 4: -2 }, 2: { 0: 6, 1: -5, 2: -8, 3: -5, 4: -2 }, 3: { 0: 7, 1: -2, 2: -2, 3: -6, 4: -3 } }[seat];
+    const think = { 1: { samples: 14, noise: 0.6 }, 2: { samples: 40, noise: 0 }, 3: { samples: 24, noise: 0.1 } }[seat];
+    return { ...think, intent: seat === 1 ? 'push' : 'avoid', utility: utilityFrom(want), modes: {} };
+  }
   if (seat === 1) {
     const base = { samples: 10, noise: 1.2 };
     if (act === 3 && s.flags.fanchAtoned) {
@@ -315,6 +324,16 @@ export function tutorialAi(seat, d) {
   return lowest(legal, d.trump);
 }
 
+/** À minuit : pour chaque carte jouable, les issues que le Veilleur peut encore imposer après l'avoir jouée. */
+export function finalPaths(d, finalist) {
+  const out = {};
+  for (const c of legalMoves(d.hands[0], d.trick)) out[c] = [];
+  for (const target of finalist == null ? [0, MORT] : [0, finalist, MORT]) {
+    for (const c of forcingMoves(d, 0, target)) out[c].push(target);
+  }
+  return out;
+}
+
 async function pickCard(g, d, extra = {}) {
   const legal = legalMoves(d.hands[0], d.trick);
   const card = await g.input(() => g.ui.pickCard({ legal, d, kind: g.table.kind, ...extra, ...g.ctx() }));
@@ -333,7 +352,7 @@ async function playDonne(g, d, { ai, hooks = {}, info = {} }) {
     if (hooks.beforePlay) await hooks.beforePlay(seat, trickNo, d);
     let card;
     if (seat === MORT) card = mortCard(d);
-    else if (seat === 0) card = await pickCard(g, d, { trickNo });
+    else if (seat === 0) card = await pickCard(g, d, { trickNo, ...(hooks.cardInfo ? hooks.cardInfo(d) : {}) });
     else card = ai(seat, d);
     const led = d.trick.length ? suitOf(d.trick[0].card) : null;
     const res = playCard(d, seat, card);
@@ -357,6 +376,14 @@ function shortest(s) {
   return tied[0];
 }
 export { shortest };
+
+/** Le geste du couteau : décrit en entier la première fois, d'un mot ensuite. */
+function notchKey(s, cost) {
+  if (cost !== 1) return 'dit.notch.' + cost;
+  if (s.flags.notchSeen) return 'dit.notch.1.again';
+  s.flags.notchSeen = true;
+  return 'dit.notch.1';
+}
 
 function afterDonne(n) {
   if (n === 3) return 'act1.end';
@@ -426,14 +453,15 @@ export const BEATS = {
   },
   'tut.dit': async (g) => {
     const c = await g.choice([opt(g, 'count', 'c.tut.count'), opt(g, 'skip', 'c.tut.skip')]);
+    if (c === 'count') g.s.flags.askedCount = true;
     await g.say(c === 'count' ? 'tut.count' : 'tut.count.skip');
     await g.say('tut.v1.ask');
     const vo = g.text.veilleurOptions.v1;
     const a = await g.truthfulChoice(
       [
-        { id: 'town', text: vo.town, lie: true },
         { id: 'road', text: vo.road },
         { id: 'far', text: vo.far },
+        { id: 'town', text: vo.town, lie: true },
         { id: 'forgot', text: vo.forgot },
       ],
       { kind: 'dit' },
@@ -461,7 +489,8 @@ export const BEATS = {
       }
     }
     if (n === 6) s.flags.knowsAine = true;
-    if (g.has(`d${n}.open`)) await g.say(`d${n}.open`);
+    const open = n === 5 && !s.flags.askedCount ? 'd5.open.first' : `d${n}.open`;
+    if (g.has(open)) await g.say(open);
     return 'donne.play';
   },
   'donne.play': async (g) => {
@@ -536,24 +565,26 @@ export const BEATS = {
     const cost = COSTS[n];
     if (taker === MORT) {
       s.mortCandle = Math.max(2, s.mortCandle - 1);
-      await g.say(g.named ? 'dit.g.ask.tu' : s.flags.gAsked ? 'dit.g.ask.again' : 'dit.g.ask');
-      s.flags.gAsked = true;
-      await g.candles({ kind: 'notch', who: MORT, cost: 1 });
-      const lab = s.scene.labels;
-      const who = await g.choice(
-        [1, 2, 3].map((x) => ({ id: String(x), text: g.text.ui[`who.${WHO[x]}.${lab[WHO[x]] || 'name'}`] })),
-        { kind: 'who', prompt: g.text.ui['dit.who'] },
-      );
-      const seat = Number(who);
-      const k = s.gTold[seat];
-      if (k < Math.min(3, s.act)) {
-        const key = `dit.g.${seat}.${'abc'[k]}`;
-        s.gTold[seat] = k + 1;
+      // Avant le nom : une chose par heure et par personne. Après : la dernière, celle qu'on taisait à l'étranger.
+      const tellers = [1, 2, 3].filter((x) => (g.named ? s.gTold[x] < 3 : s.gTold[x] < Math.min(2, s.act)));
+      if (!tellers.length) {
+        await g.say('dit.g.empty');
+        await g.candles({ kind: 'notch', who: MORT, cost: 1 });
+      } else {
+        await g.say(g.named ? 'dit.g.ask.tu' : s.flags.gAsked ? 'dit.g.ask.again' : 'dit.g.ask');
+        s.flags.gAsked = true;
+        await g.candles({ kind: 'notch', who: MORT, cost: 1 });
+        const lab = s.scene.labels;
+        const who = await g.choice(
+          tellers.map((x) => ({ id: String(x), text: g.text.ui[`who.${WHO[x]}.${lab[WHO[x]] || 'name'}`] })),
+          { kind: 'who', prompt: g.text.ui['dit.who'] },
+        );
+        const seat = Number(who);
+        const key = `dit.g.${seat}.${g.named ? 'c' : 'ab'[s.gTold[seat]]}`;
+        s.gTold[seat] = g.named ? 3 : s.gTold[seat] + 1;
         s.log.push(key);
         if (key === 'dit.g.2.b') s.flags.knowsShortest = true;
         await g.say(key);
-      } else {
-        await g.say('dit.g.empty');
       }
     } else if (taker === 0) {
       if (!g.named) {
@@ -564,7 +595,7 @@ export const BEATS = {
         }
         await g.say('dit.v.owes');
         s.vShown = Math.max(1, s.vShown - cost);
-        await g.say('dit.notch.' + cost);
+        await g.say(notchKey(s, cost));
         await g.candles({ kind: 'notch', who: 0, cost });
         if (s.vDits < 4) {
           const k = 'v' + (2 + s.vDits);
@@ -572,11 +603,10 @@ export const BEATS = {
           await g.say(`dit.${k}.ask`);
           const vo = g.text.veilleurOptions[k];
           const ids = Object.keys(vo);
-          const a = await g.truthfulChoice(
-            ids.map((id, i) => ({ id, text: vo[id], lie: i === 0 })),
-            { kind: 'dit' },
-            () => g.say('dit.v.struck'),
-          );
+          // La première réponse écrite est celle qui ne peut pas être dite ; on ne la présente pas toujours en tête.
+          const options = ids.map((id, i) => ({ id, text: vo[id], lie: i === 0 }));
+          options.splice(s.vDits % ids.length, 0, options.shift());
+          const a = await g.truthfulChoice(options, { kind: 'dit' }, () => g.say('dit.v.struck'));
           s.log.push(`dit.${k}.${a}`);
           if (k === 'v3' && a === 'wife') s.flags.saidWife = true;
           await g.say(`dit.${k}.${a}`);
@@ -618,7 +648,7 @@ export const BEATS = {
       s.candles[taker] = Math.max(1, s.candles[taker] - cost);
       s.lastDer[taker] = n;
       await g.sayT('dit.owes.' + taker);
-      await g.say('dit.notch.' + cost);
+      await g.say(notchKey(s, cost));
       await g.candles({ kind: 'notch', who: taker, cost });
       // Autant de dits que de crans : après onze heures, la der coûte double, puis triple.
       for (let k = 0; k < cost; k++) {
@@ -649,7 +679,7 @@ export const BEATS = {
     const s = g.s;
     const k = (s.interlude = s.interlude + 1);
     const pool = hotspotPool(s, k);
-    await g.say(g.named ? (k === 8 ? 'int.prompt.last' : 'int.prompt.tu') : 'int.prompt');
+    await g.say(k === 8 ? 'int.prompt.last' : k === 1 ? 'int.prompt' : k === 6 ? 'int.prompt.tu' : 'int.prompt.again');
     const id = await g.input(() =>
       g.ui.explore({ pool: pool.map((h) => ({ id: h, text: g.text.hotspots[h] })), ...g.ctx() }),
     );
@@ -673,16 +703,25 @@ export const BEATS = {
     await g.say('name.bell');
     const canSelf = !!s.flags.clueYannig && (!!s.flags.clueRiou || !!g.beatNotes.lid);
     let asked = false;
+    let struck = false;
     let c;
     for (;;) {
       const opts = [];
       if (!asked) opts.push(opt(g, 'why', 'c.name.why'));
       if (canSelf) opts.push(opt(g, 'self', 'c.name.self'));
-      opts.push(opt(g, 'unknown', 'c.name.unknown'));
+      opts.push({ ...opt(g, 'unknown', 'c.name.unknown'), struck });
       c = await g.choice(opts, { kind: 'name' });
-      if (c !== 'why') break;
-      asked = true;
-      await g.say('name.why');
+      if (c === 'why') {
+        asked = true;
+        await g.say('name.why');
+      } else if (c === 'unknown' && canSelf) {
+        // Il sait. Il ne peut donc pas dire qu'il ne sait pas : le Veilleur ne ment pas.
+        if (!struck) {
+          struck = true;
+          s.flags.lies = (s.flags.lies || 0) + 1;
+          await g.say('name.struck');
+        }
+      } else break;
     }
     if (c === 'self') {
       s.flags.selfNamed = true;
@@ -703,7 +742,9 @@ export const BEATS = {
       opt(g, 'her', 'c.name.look.her'),
     ]);
     g.s.flags.looked = c;
-    await g.say('name.look.' + c);
+    for (const k of [c, ...['candle', 'mort', 'her'].filter((x) => x !== c)]) {
+      await g.say(k === 'candle' && !g.s.flags.relitSeen ? 'name.look.candle.whole' : 'name.look.' + k);
+    }
     await g.say('name.after');
     return 'memory';
   },
@@ -748,22 +789,20 @@ export const BEATS = {
     await g.say('mid.deal');
     const d = dealFinal(g.rng, f, 4);
     const tag = f == null ? 'none' : f === 1 ? (s.flags.fanchAtoned ? '1.atoned' : '1.afraid') : String(f);
-    let strokes = 1;
-    const perTrick = 3;
+    // Douze coups : le premier avant la première carte, le douzième après la dernière, un par carte entre deux.
+    // Sans vivant en face il n'y a que huit cartes : les trois coups qui manquent sonnent avec les passages.
+    const perTrick = f == null ? 2 : 3;
     const taker = await playDonne(g, d, {
       ai: (seat, dd) => openMove(dd, seat, finalUtility(s, seat)),
       info: { kind: 'final', n: 9, cost: 0, finalist: f },
       hooks: {
         beforePlay: async (seat, t, dd) => {
-          if (seat === 0 && dd.trick.length === 0 && t >= 2) await g.say(`mid.say.${tag}.${t}`);
+          if (dd.trick.length === 0 && t >= 2) await g.say(`mid.say.${tag}.${t}`);
         },
+        cardInfo: (dd) => ({ paths: finalPaths(dd, f), confirm: true }),
         afterPlay: async (seat, card, t, dd) => {
-          // Un coup de minuit par carte : douze cartes, douze coups.
-          const due = (t - 1) * perTrick + (dd.trick.length === 0 ? perTrick : dd.trick.length);
-          while (strokes < due && strokes < 11) {
-            strokes++;
-            g.fx('sfx:bellStroke');
-          }
+          const played = (t - 1) * perTrick + (dd.trick.length === 0 ? perTrick : dd.trick.length);
+          if (played > 1 && (f == null || played < perTrick * 4)) g.fx('sfx:bellStroke');
         },
       },
     });
@@ -779,8 +818,10 @@ export const BEATS = {
     const fl = s.flags;
     const release = async (naigStays) => {
       await g.say('end.release');
-      await g.say(fl.heldSon ? 'end.release.held' : 'end.release.notheld');
+      if (fl.heldSon) await g.say('end.release.held');
+      else if (o !== '3') await g.say('end.release.notheld');
       if (naigStays) await g.say('end.release.naigStays');
+      if (o === 'mort') await g.say('end.release.naigLaughs');
       if (fl.dog) await g.say('end.release.dog');
       await g.say('end.release.out');
     };

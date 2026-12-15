@@ -24,6 +24,7 @@ await new Promise((r) => setTimeout(r, 700));
 const browser = await chromium.launch();
 const results = [];
 let failed = 0;
+let finishedSave = null; // une veillée achevée, réutilisée pour les essais d'après-partie
 
 async function open(device, { settings = FAST_SETTINGS, sw = false } = {}) {
   const ctx = await browser.newContext({ ...DEVICES[device], serviceWorkers: sw ? 'allow' : 'block', locale: 'fr-FR' });
@@ -53,6 +54,19 @@ async function test(name, fn) {
   console.log(results[results.length - 1]);
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
+
+/** Une veillée jouée sans écran par le moteur du jeu, pour disposer d'une sauvegarde achevée. */
+async function headlessNight() {
+  const [{ default: fr }, { Director }, { headlessUi }] = await Promise.all([
+    import('../../app/js/locales/fr/index.js'),
+    import('../../app/js/core/director.js'),
+    import('../helpers/headless.mjs'),
+  ]);
+  let last = null;
+  const g = new Director({ ui: headlessUi({ seed: 5 }), text: fr, store: { write: (sv) => (last = JSON.parse(JSON.stringify(sv))) }, seed: 77 });
+  await g.run();
+  return last;
+}
 const saveOf = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ldl.save.v1') || 'null'));
 
 /** Éléments qui dépassent de l'écran ou cibles tactiles trop petites. */
@@ -61,18 +75,49 @@ async function layoutProblems(page) {
     const out = [];
     const W = innerWidth;
     const H = innerHeight;
-    for (const e of document.querySelectorAll('#app button, #overlay button, #hand .card, #dialogue, #choices, #chips')) {
+    for (const e of document.querySelectorAll('#app button, #overlay button, #hand .card, #dialogue, #choices, #chips, #hand, #hint, #topbar')) {
       const r = e.getBoundingClientRect();
       if (!r.width || !r.height || e.closest('[hidden]')) continue;
       const st = getComputedStyle(e);
       if (st.visibility === 'hidden' || st.opacity === '0') continue;
       const id = e.id || e.className || e.tagName;
-      const scroller = e.closest('#overlay, #choices');
+      // Le contenu d'une zone défilante peut dépasser ; la zone elle-même (#choices compris) doit tenir à l'écran.
+      const scroller = e.closest('#overlay') || (e.id !== 'choices' && e.closest('#choices'));
       if (r.left < -1 || r.right > W + 1) out.push(`${id} dépasse en largeur`);
       if (!scroller && (r.top < -1 || r.bottom > H + 1)) out.push(`${id} dépasse en hauteur`);
       if (e.tagName === 'BUTTON' && !e.classList.contains('card') && !e.classList.contains('next-btn') && (r.width < 40 || r.height < 40)) out.push(`${id} trop petit (${Math.round(r.width)}×${Math.round(r.height)})`);
       if (e.classList.contains('card') && e.tagName === 'BUTTON' && (r.width < 40 || r.height < 56)) out.push(`carte trop petite (${Math.round(r.width)}×${Math.round(r.height)})`);
     }
+    return [...new Set(out)];
+  });
+}
+
+/** Les marques de la dernière donne doivent être réellement lisibles : dans l'écran, non rognées, non recouvertes entre elles. */
+async function hiddenMarks(page) {
+  return page.evaluate(() => {
+    const out = [];
+    const marks = [...document.querySelectorAll('#hand .card .paths i')];
+    if (!marks.length) out.push('aucune marque sur les cartes');
+    const rects = [];
+    for (const m of marks) {
+      const r = m.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) out.push('marque sans taille');
+      if (r.left < 0 || r.right > innerWidth || r.top < 0 || r.bottom > innerHeight) out.push('marque hors de l’écran');
+      if (parseFloat(getComputedStyle(m).fontSize) < 11) out.push('marque trop petite');
+      for (let a = m.parentElement; a && a !== document.body; a = a.parentElement) {
+        const st = getComputedStyle(a);
+        if (st.overflowX === 'visible' && st.overflowY === 'visible') continue;
+        const ar = a.getBoundingClientRect();
+        if (r.left < ar.left - 1 || r.right > ar.right + 1 || r.top < ar.top - 1 || r.bottom > ar.bottom + 1) out.push('marque rognée par ' + (a.id || a.className));
+      }
+      const card = m.closest('.card');
+      for (const o of rects) {
+        if (o.card !== card && r.left < o.r.right - 1 && r.right > o.r.left + 1 && r.top < o.r.bottom - 1 && r.bottom > o.r.top + 1) out.push('marques de deux cartes qui se recouvrent');
+      }
+      rects.push({ r, card });
+    }
+    const top = document.getElementById('topbar').getBoundingClientRect();
+    if (rects.some((o) => o.r.top < top.bottom)) out.push('marque sous la barre du haut');
     return [...new Set(out)];
   });
 }
@@ -83,10 +128,19 @@ await Promise.all(Object.keys(DEVICES).map((device) =>
     const { ctx, page, errors } = await open(device);
     const problems = new Set();
     let checks = 0;
+    let finalMarks = false;
     const stats = await runBot(page, {
       seed: device.length * 7 + 3,
       maxSteps: 60000,
       onScreen: async (sc, st) => {
+        // À minuit, chaque carte jouable porte ses marques : on vérifie alors la mise en page à chaque coup.
+        if (sc.handActive && sc.paths) {
+          if (!finalMarks) {
+            for (const p of await layoutProblems(page)) problems.add(p);
+            for (const p of await hiddenMarks(page)) problems.add(p);
+          }
+          finalMarks = true;
+        }
         if (st.steps % 23 === 0 && (sc.handActive || sc.choices.length || sc.ready)) {
           checks++;
           for (const p of await layoutProblems(page)) problems.add(p);
@@ -98,6 +152,8 @@ await Promise.all(Object.keys(DEVICES).map((device) =>
     await ctx.close();
     assert(!stats.exhausted, 'la partie ne s’est pas terminée');
     assert(save && save.done && save.outcome, 'pas de fin enregistrée');
+    assert(finalMarks, 'les marques de la dernière donne n’ont pas été affichées');
+    finishedSave = finishedSave || save;
     assert(!errors.length, errors.slice(0, 3).join(' | '));
     assert(!problems.size, 'mise en page : ' + [...problems].slice(0, 4).join(' ; '));
     return `fin « ${save.outcome} » atteinte, ${stats.lines} répliques, ${stats.cards} cartes, ${stats.choices} choix, ${stats.explores} regards, ${checks} contrôles de mise en page`;
@@ -121,12 +177,18 @@ await test('interruption et reprise (rechargements répétés)', async () => {
     assert(!sc.overlayButtons.includes('Frapper à la porte'), 'une nouvelle partie est proposée alors qu’une veillée est en cours');
     await page.locator('#overlay .btn', { hasText: 'Reprendre la veillée' }).click();
     await page.waitForFunction(() => document.getElementById('overlay').hidden);
-    await page.waitForTimeout(400);
+    // La reprise redonne les répliques dites depuis la dernière décision : on les laisse passer (sans rien décider)
+    // jusqu'à retrouver la décision qui attendait avant la fermeture.
+    await runBot(page, { seed: 1, maxSteps: 600, title: 'stop', until: (sc) => sc.handActive || sc.choices.length > 0 || sc.knock });
     const after = await saveOf(page);
     assert(after.beat === before.beat && after.s === before.s && after.inputs.length === before.inputs.length, `la sauvegarde a changé à la reprise (${before.beat} → ${after.beat})`);
     const screenAfter = await readScreen(page);
-    assert(screenAfter.table === screenBefore.table, 'la table n’est pas revenue dans le même état');
-    if (screenBefore.handActive) assert(JSON.stringify(screenAfter.hand.slice().sort()) === JSON.stringify(screenBefore.hand.slice().sort()), 'la main a changé à la reprise');
+    assert(screenAfter.table === screenBefore.table, `la table n’est pas revenue dans le même état (${before.beat})`);
+    assert(screenAfter.handActive === screenBefore.handActive, `la décision en attente n’est pas la même (${before.beat})`);
+    if (screenBefore.handActive) {
+      assert(JSON.stringify(screenAfter.hand.slice().sort()) === JSON.stringify(screenBefore.hand.slice().sort()), `la main a changé à la reprise (${before.beat} : ${screenBefore.hand} → ${screenAfter.hand})`);
+      assert(JSON.stringify(screenAfter.legal.slice().sort()) === JSON.stringify(screenBefore.legal.slice().sort()), `les cartes jouables ont changé à la reprise (${before.beat})`);
+    } else assert(JSON.stringify(screenAfter.choices.map((c) => c.text)) === JSON.stringify(screenBefore.choices.map((c) => c.text)), `les choix proposés ont changé à la reprise (${before.beat})`);
   }
   await ctx.close();
   assert(!errors.length, errors.slice(0, 3).join(' | '));
@@ -209,6 +271,20 @@ await test('réglages : taille du texte, contraste, effets réduits, sous-titres
   const { ctx, page, errors } = await open('iPhone SE (375×667)', { settings: { ...FAST_SETTINGS, textSize: 2, contrast: true, reduceFx: true, captions: true, confirmCard: true } });
   const cls = await page.evaluate(() => document.body.className);
   assert(/t2/.test(cls) && /contrast/.test(cls) && /reduce/.test(cls), 'classes d’accessibilité absentes : ' + cls);
+  // La taille doit réellement changer à l'écran (et pas seulement la classe) : on mesure les trois réglages.
+  const sizes = await page.evaluate(() => {
+    const b = document.body;
+    const out = [];
+    for (const c of ['', 't1', 't2']) {
+      b.classList.remove('t1', 't2');
+      if (c) b.classList.add(c);
+      out.push(parseFloat(getComputedStyle(b).fontSize));
+    }
+    b.classList.remove('t1');
+    b.classList.add('t2');
+    return out;
+  });
+  assert(sizes[1] > sizes[0] * 1.08 && sizes[2] > sizes[1] * 1.08, 'la taille du texte ne change pas : ' + sizes.join(' / '));
   const problems = new Set();
   let armedSeen = false;
   const stats = await runBot(page, {
@@ -225,7 +301,133 @@ await test('réglages : taille du texte, contraste, effets réduits, sous-titres
   assert(armedSeen, 'la confirmation des cartes n’a pas été demandée');
   assert(!problems.size, 'mise en page (très grand texte, petit écran) : ' + [...problems].slice(0, 4).join(' ; '));
   assert(!errors.length, errors.slice(0, 3).join(' | '));
-  return 'très grand texte sur petit écran : rien ne déborde ; chaque carte demande confirmation';
+  return `texte mesuré ${sizes.map((x) => x.toFixed(1)).join(' → ')} px ; très grand texte sur petit écran : rien ne déborde ; chaque carte demande confirmation`;
+});
+
+// ── 7. Après la veillée : l'écran d'après, la date (simulée) qui ouvre ou non la suite ──
+await test('après la veillée : écran d’après, date simulée', async () => {
+  if (!finishedSave) finishedSave = await headlessNight(); // essai lancé seul : veillée achevée fabriquée sans écran
+  const openAt = async (iso, doneAt) => {
+    const ctx = await browser.newContext({ ...DEVICES['iPhone portrait (390×844)'], serviceWorkers: 'block', locale: 'fr-FR' });
+    const page = await ctx.newPage();
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.clock.setFixedTime(new Date(iso));
+    const save = { ...finishedSave, notes: { ...(finishedSave.notes || {}), doneAt } };
+    await page.addInitScript(([sv, st]) => {
+      localStorage.setItem('ldl.settings.v1', JSON.stringify(st));
+      localStorage.setItem('ldl.save.v1', JSON.stringify(sv));
+    }, [save, FAST_SETTINGS]);
+    await page.goto(URL_);
+    await page.waitForSelector('#overlay .btn');
+    const sc = await readScreen(page);
+    return { ctx, page, sc, errors };
+  };
+  const coda = (sc) => sc.overlayButtons.includes('Un an après');
+  // un jour ordinaire : pas de suite, pas de nouvelle partie proposée
+  let r = await openAt('2027-06-15T21:00:00', '2027-03-02');
+  assert(/1914/.test(r.sc.heading), 'l’écran d’après n’est pas affiché');
+  assert(!coda(r.sc), 'la suite est proposée un jour ordinaire');
+  assert(!r.sc.overlayButtons.includes('Frapper à la porte') && !r.sc.overlayButtons.includes('Reprendre la veillée'), 'une partie est proposée après la fin');
+  assert(r.sc.overlayButtons.includes('Relire les dits') && r.sc.overlayButtons.includes('Revoir l’épilogue'), 'boutons d’après-partie absents');
+  // « À propos » nomme ses sources seulement une fois la veillée achevée
+  await r.page.locator('#overlay .btn', { hasText: 'À propos' }).click();
+  await r.page.waitForTimeout(150);
+  assert(await r.page.locator('#overlay', { hasText: 'Le Braz' }).count(), 'les sources ne sont pas nommées après la fin');
+  await r.ctx.close();
+  // un 31 décembre, veillée achevée des mois plus tôt : la suite s'ouvre et se déroule sans erreur
+  r = await openAt('2027-12-31T21:00:00', '2027-03-02');
+  assert(coda(r.sc), 'la suite n’est pas proposée le 31 décembre');
+  await r.page.locator('#overlay .btn', { hasText: 'Un an après' }).click();
+  const stats = await runBot(r.page, { seed: 4, maxSteps: 4000, title: 'stop', until: (sc, st) => sc.overlay && st.steps > 3 });
+  assert(stats.lines + stats.cartons >= 3, 'la suite ne s’est pas déroulée');
+  assert(!r.errors.length, r.errors.slice(0, 2).join(' | '));
+  await r.ctx.close();
+  // veillée achevée le 31 décembre : rien le lendemain 1ᵉʳ janvier (même nuit), mais un an plus tard oui
+  r = await openAt('2028-01-01T10:00:00', '2027-12-31');
+  assert(!coda(r.sc), 'la suite s’ouvre dès le lendemain de la veillée');
+  await r.ctx.close();
+  r = await openAt('2028-12-31T22:00:00', '2027-12-31');
+  assert(coda(r.sc), 'la suite ne s’ouvre pas un an plus tard');
+  await r.ctx.close();
+  return 'écran d’après correct ; suite fermée un jour ordinaire et la nuit même, ouverte à la date voulue ; déroulée sans erreur';
+});
+
+// ── 8. Avant la veillée : « À propos » ne dit rien de trop ; une sauvegarde abîmée ne bloque pas le démarrage ──
+await test('démarrage : à propos discret, sauvegarde abîmée ignorée, IndexedDB muette', async () => {
+  const { ctx, page, errors } = await open('iPhone portrait (390×844)');
+  await page.locator('#overlay .btn', { hasText: 'À propos' }).click();
+  await page.waitForTimeout(150);
+  assert(!(await page.locator('#overlay', { hasText: 'Le Braz' }).count()), 'les sources sont nommées avant la veillée');
+  await ctx.close();
+  // sauvegarde tronquée ou incohérente : le titre s'affiche et propose une nouvelle veillée
+  for (const bad of ['{"app":"la-derniere-levee","v":1,"beat":"donne.open","s":"{}","rng":1,"inputs":[]}', '{"app":"la-derniere-levee","v":1,"beat":"x","s":"pas du json","rng":1,"inputs":[]}', 'n’importe quoi']) {
+    const c2 = await browser.newContext({ ...DEVICES['iPhone portrait (390×844)'], serviceWorkers: 'block', locale: 'fr-FR' });
+    const p2 = await c2.newPage();
+    await p2.addInitScript(([b, st]) => {
+      localStorage.setItem('ldl.settings.v1', JSON.stringify(st));
+      localStorage.setItem('ldl.save.v1', b);
+    }, [bad, FAST_SETTINGS]);
+    await p2.goto(URL_);
+    await p2.waitForSelector('#overlay .btn');
+    const sc = await readScreen(p2);
+    assert(sc.overlayButtons.includes('Frapper à la porte'), 'une sauvegarde abîmée n’a pas été écartée');
+    await c2.close();
+  }
+  // IndexedDB qui ne répond jamais : le titre doit quand même apparaître (délai de garde)
+  const c3 = await browser.newContext({ ...DEVICES['iPhone portrait (390×844)'], serviceWorkers: 'block', locale: 'fr-FR' });
+  const p3 = await c3.newPage();
+  await p3.addInitScript((st) => {
+    localStorage.setItem('ldl.settings.v1', JSON.stringify(st));
+    Object.defineProperty(window, 'indexedDB', { value: { open: () => ({}) } }); // une demande qui n'aboutit jamais
+  }, FAST_SETTINGS);
+  const t0 = Date.now();
+  await p3.goto(URL_);
+  await p3.waitForSelector('#overlay .btn', { timeout: 8000 });
+  const waited = Date.now() - t0;
+  const stats = await runBot(p3, { seed: 2, maxSteps: 3000, until: (sc, st) => st.cards >= 3 });
+  await c3.close();
+  assert(stats.cards >= 3, 'le jeu ne se joue pas sans IndexedDB');
+  assert(!errors.length, errors.slice(0, 3).join(' | '));
+  return `sources tues avant la fin ; 3 sauvegardes abîmées écartées ; titre affiché en ${(waited / 1000).toFixed(1)} s sans réponse d’IndexedDB`;
+});
+
+// ── 9. Effacer puis fermer aussitôt : la veillée effacée ne revient pas par la copie de secours ──
+await test('effacement : la copie de secours ne ressuscite pas la veillée', async () => {
+  const { ctx, page, errors } = await open('iPhone portrait (390×844)');
+  await runBot(page, { seed: 31, maxSteps: 6000, until: (sc, st) => st.cards >= 8 && sc.handActive });
+  await page.waitForTimeout(700); // la copie IndexedDB est écrite un peu après
+  const copy = () => page.evaluate(() => new Promise((res) => {
+    const r = indexedDB.open('la-derniere-levee', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => {
+      const g = r.result.transaction('kv').objectStore('kv').get('ldl.save.v1');
+      g.onsuccess = () => { r.result.close(); res(g.result ? JSON.parse(g.result).beat : null); };
+      g.onerror = () => res('erreur');
+    };
+    r.onerror = () => res('erreur');
+  }));
+  assert(await copy(), 'la copie de secours n’a pas été écrite');
+  // localStorage purgé (comme le fait parfois le système) : la partie revient par la copie
+  await page.evaluate(() => localStorage.removeItem('ldl.save.v1'));
+  await page.reload();
+  await page.waitForSelector('#overlay .btn');
+  let sc = await readScreen(page);
+  assert(sc.overlayButtons.includes('Reprendre la veillée'), 'la copie de secours n’a pas restauré la partie');
+  // effacement volontaire, puis rechargement immédiat
+  const click = async (text) => { await page.locator('#overlay .btn', { hasText: text }).first().click(); await page.waitForTimeout(120); };
+  await click('Réglages');
+  await click('Rallumer les chandelles');
+  await click('Continuer');
+  await click('Rallumer les chandelles');
+  await page.reload();
+  await page.waitForSelector('#overlay .btn');
+  sc = await readScreen(page);
+  assert(sc.overlayButtons.includes('Frapper à la porte'), 'la veillée effacée est revenue');
+  assert((await copy()) === null, 'la copie de secours n’a pas été effacée');
+  await ctx.close();
+  assert(!errors.length, errors.slice(0, 3).join(' | '));
+  return 'copie écrite, restauration après purge, effacement définitif des deux copies';
 });
 
 await browser.close();

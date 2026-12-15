@@ -64,8 +64,8 @@ export const endings = {
     ['-', 'Tu n’as rien dans les mains. Tu lui donnes pourtant quelque chose, et tes mains en sont plus légères.'],
     ['-', 'Ta mère est déjà levée. Elle sait ce qu’on fait d’un corps : elle l’a trop fait.', 'cam:m'],
     ['@', '', 'sfx:baby'],
-    ['-', 'Dans le berceau, l’enfant s’est réveillé. Personne, cette fois, ne le calme en passant derrière lui.', 'cam:cradle'],
-    ['-', 'C’est Fañch qui le prend, mal, comme on porte un pain trop chaud.', 'cam:f'],
+    ['-', 'Dans le berceau, l’enfant s’est réveillé. Personne, cette fois, ne le calme en passant derrière toi.', 'cam:cradle'],
+    ['-', 'C’est Fañch qui le prend, mal, comme on porte un pain trop chaud. L’enfant se tait, par surprise.', 'cam:f', 'sfx:babyStop'],
     ['n', 'Ne m’attends pas trop près du seuil. Je te chercherai.', 'cam:n', 'look:n:player'],
     ['n', 'J’oublierai mon nom, et le tien. Pas l’air.'],
     ['-', 'Elle est dehors. On entend l’essieu, et par-dessus, très bas, une complainte chantée faux.', 'cam:wide', 'sfx:axleAway', 'music:hum'],
@@ -106,16 +106,16 @@ export const endings = {
     ['@', '', 'cam:m', 'sfx:silence', 'wait:1600'],
     ['m', 'La der est à moi.', 'look:m:player'],
     ['-', 'Elle l’a dit comme elle a dit toutes les autres. Elle range ses cartes en un tas bien carré.'],
-    ['m', 'Naïg. La clef de l’armoire est sous la Vierge. Il reste du blé noir pour l’hiver. Le drap de noces est pour toi.', 'look:m:n'],
+    ['m', 'Naïg. La clef de l’armoire est sous la Vierge. Il reste du blé noir pour l’hiver. Le drap de noces est pour toi. Et qu’on ne me couche pas à côté de lui.', 'look:m:n'],
     ['n', 'Marjan —', 'cam:n'],
     ['m', 'Tav. Laisse-moi faire une chose dans ma vie sans demander.', 'cam:m'],
-    ['-', 'Elle se tient droite, comme à l’église. Au dernier coup, elle est debout près de toi, et elle est encore assise, droite, les yeux ouverts.'],
+    ['-', 'Elle se tient droite. Au dernier coup, elle est debout près de toi, et elle est encore assise, droite, les yeux ouverts.'],
     ['m', 'Donne, mon fils. Tu as assez porté.', 'look:m:player'],
     ['-', 'Tu lui donnes ce que tu avais dans les mains. Elle le prend comme elle a pris tous les fardeaux de cette maison : sans regarder ce que c’est.'],
     ['-', 'En passant, elle s’arrête devant le banc. Elle regarde longtemps ce qui est sous le drap.', 'cam:mort'],
     ['m', 'Toi, tu attendras qu’on vienne. Ce ne sera pas moi.'],
     ['-', 'Elle est dehors. L’essieu s’éloigne d’un train égal. Elle a toujours su mener une bête.', 'cam:wide', 'sfx:axleAway'],
-    ['-', 'Fañch et Naïg restent debout, de chaque côté d’une chaise où leur mère est assise, droite.', 'cam:m'],
+    ['-', 'Fañch et Naïg restent debout, de chaque côté d’une chaise où ta mère est assise, droite.', 'cam:m'],
   ],
   'end.2.confessed': [
     ['-', 'Elle t’avait dit, cette nuit, ce qu’elle avait vu et tu. Elle ne te devait plus de dit. Elle a payé autre chose.'],
@@ -124,19 +124,21 @@ export const endings = {
   // ───────────────────────────── CELUI QUI EST DÉLIVRÉ ─────────────────────────────
   'end.release': [
     ['-', 'Tu te lèves. Rien ne te retient à la chaise du bout.', 'cam:wide', 'music:release'],
-    ['-', 'Tu remarques que tu n’as pas froid. Tu remarques que c’est la première fois de la nuit que tu le remarques.'],
+    ['-', 'Tu n’as plus froid. Tu ne savais pas que tu avais eu froid toute l’année.'],
   ],
   'end.release.held': [
-    ['-', 'Tu passes devant le berceau. Tu emportes un poids contre toi : pas plus lourd qu’un doigt serré autour du tien.', 'cam:cradle'],
+    ['-', 'Tu emportes un poids contre toi : pas plus lourd qu’un doigt serré autour du tien.', 'cam:cradle'],
   ],
   'end.release.notheld': [
-    ['-', 'Tu passes devant le berceau. Tu ne t’arrêtes pas. Tu ne t’en es pas donné le droit quand il était temps.', 'cam:cradle'],
+    ['-', 'Tu passes devant le berceau. L’enfant dort. Tu ne le réveilles pas.', 'cam:cradle'],
   ],
   'end.release.dog': [
     ['-', 'Le chien te suit jusqu’à la porte, et s’y couche en travers. Il n’a plus à hurler.', 'sfx:dog'],
   ],
   'end.release.naigStays': [
     ['n', 'Attends-moi. Pas longtemps : toute une vie.', 'cam:n', 'look:n:player'],
+  ],
+  'end.release.naigLaughs': [
     ['-', 'Elle a presque ri. Tu ne l’avais pas entendue rire depuis un an.'],
   ],
   'end.release.out': [

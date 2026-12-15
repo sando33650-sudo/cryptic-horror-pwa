@@ -42,6 +42,8 @@ export async function readScreen(page) {
       handActive: vis('hand') && !hand.classList.contains('waiting'),
       legal: vis('hand') && !hand.classList.contains('waiting') ? q('#hand .card.legal, #hand .card.pick').map((b) => b.dataset.card) : [],
       hand: vis('hand') ? q('#hand .card').map((b) => b.dataset.card) : [],
+      armedCard: vis('hand') ? (document.querySelector('#hand .card.armed') || { dataset: {} }).dataset.card || null : null,
+      paths: vis('hand') ? q('#hand .card .paths').length : 0,
       table: vis('table'),
       hint: document.getElementById('hint').textContent,
       chips: document.getElementById('chips').textContent,
@@ -90,6 +92,8 @@ export async function runBot(page, { until, maxSteps = 6000, seed = 1, pick, onS
       } else stats.choices++;
     } else if (sc.handActive && sc.legal.length) {
       let c = pick ? pick(sc, 'card', sc.legal) : null;
+      // Une carte déjà désignée attend un second toucher : on confirme, comme le ferait un joueur.
+      if (c == null && sc.armedCard && sc.legal.includes(sc.armedCard)) c = sc.armedCard;
       if (c == null) c = sc.legal[rnd(sc.legal.length)];
       await page.locator(`#hand .card[data-card="${c}"]`).click();
       stats.cards++;

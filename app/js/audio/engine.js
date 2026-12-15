@@ -47,7 +47,7 @@ export class AudioEngine {
   setSession() {
     // iOS : « playback » laisse jouer malgré le bouton silencieux ; « ambient » le respecte.
     try {
-      if (navigator.audioSession) navigator.audioSession.type = this.set.silentSwitch ? 'ambient' : 'playback';
+      if (navigator.audioSession) navigator.audioSession.type = !this.set.sound || this.set.silentSwitch ? 'ambient' : 'playback';
     } catch {
       /* non géré */
     }
@@ -66,17 +66,18 @@ export class AudioEngine {
         ctx.onstatechange = () => this.checkState();
         this.timer = setInterval(() => this.tick(), 110);
       }
+      this.started = true;
       if (this.ctx.state !== 'running' && !this.hidden) {
+        // Sur iOS, resume() peut ne jamais aboutir : l'état est revérifié à part, pour proposer de relancer le son.
+        setTimeout(() => this.checkState(), 700);
         return this.ctx
           .resume()
           .then(() => {
-            this.started = true;
             this.checkState();
             return true;
           })
           .catch(() => false);
       }
-      this.started = true;
     } catch {
       return Promise.resolve(false);
     }
@@ -85,6 +86,7 @@ export class AudioEngine {
 
   checkState() {
     const blocked = !!this.ctx && this.set.sound && this.started && !this.hidden && this.ctx.state !== 'running';
+    this.blocked = blocked;
     if (this.onBlocked) this.onBlocked(blocked);
   }
 
@@ -96,17 +98,15 @@ export class AudioEngine {
       this.ctx.suspend().catch(() => {});
       if (this.onBlocked) this.onBlocked(false);
     } else if (this.set.sound) {
-      this.ctx
-        .resume()
-        .catch(() => {})
-        .then(() => setTimeout(() => this.checkState(), 400));
+      this.ctx.resume().catch(() => {});
+      setTimeout(() => this.checkState(), 500);
     }
   }
 
   /** Les réglages ont changé. */
   apply() {
+    if (!this.ctx) return; // la session audio n'est touchée qu'une fois le son lancé par le joueur
     this.setSession();
-    if (!this.ctx) return;
     this.applyGains(0.08);
     if (!this.set.sound) {
       this.ctx.suspend().catch(() => {});

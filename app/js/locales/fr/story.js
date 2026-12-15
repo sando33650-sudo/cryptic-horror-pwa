@@ -13,7 +13,6 @@ export const story = {
     ['@', '', 'cam:black', 'music:road'],
     ['-', 'Trente et un décembre. La nuit est tombée depuis longtemps.'],
     ['-', 'Vous marchez à côté d’une charrette, sur un chemin creux. Vous ne savez plus depuis quand.'],
-    ['-', 'Vous ne vous demandez pas d’où vous venez. C’est à peine si vous remarquez que vous ne vous le demandez pas.'],
     ['-', 'Devant, entre les talus, une fenêtre éclairée. La seule du pays.', 'cam:far'],
     ['-', 'Vous laissez la charrette à la barrière. La bête ne bronche pas.', 'sfx:axle'],
     ['-', 'Derrière la porte, quelqu’un récite à mi-voix. On ne distingue pas les mots.', 'cam:door', 'sfx:murmur'],
@@ -40,6 +39,7 @@ export const story = {
     ['-', 'Derrière vous, le bois retombe dans ses ferrures.', 'sfx:bar'],
     ['m', 'Asseyez-vous là.', 'cam:table'],
     ['-', 'La chaise du bout, dos à la porte. On dirait qu’elle était tirée d’avance.'],
+    ['-', 'Vous avez gardé votre feutre sur la tête. Personne ne vous a prié de l’ôter.'],
     ['-', 'Sur la table, cinq chandelles. Quatre devant les places. La cinquième, plus grosse, devant le banc.'],
     ['-', 'Personne ne vous a demandé votre nom.'],
     ['m', 'C’est mon homme qui est là-dessous. Il a passé avant-hier. On le porte en terre vendredi.', 'cam:mort', 'look:m:mort'],
@@ -48,7 +48,7 @@ export const story = {
     ['f', 'Vous ferez le quatrième, monsieur. Si ça ne vous… enfin. Vous ferez le quatrième.', 'cam:f', 'look:f:table'],
   ],
   'pro.reply.know': [
-    ['v', 'Je ne connais pas ce jeu.'],
+    ['v', 'Je ne crois pas connaître ce jeu.'],
     ['m', 'Personne ne le connaît avant de s’asseoir.', 'cam:m'],
   ],
   'pro.reply.refuse': [
@@ -71,16 +71,18 @@ export const story = {
   // ───────────────────────────── DONNE POUR RIRE ─────────────────────────────
   'tut.deal': [
     ['m', 'Trente-deux cartes. Quatre couleurs : les épis, les clefs, les cloches, les chandelles. Du sept à l’as.', 'cam:table'],
+    ['m', 'L’as est le plus fort. Le sept, le plus faible.'],
     ['m', 'Lui, là, il joue aussi. On lui donne ses cartes à découvert : il n’a plus rien à cacher.', 'look:m:mort'],
     ['f', 'C’est le Mort. Enfin — au jeu, on dit « le Mort ». C’est sa place.', 'look:f:mort'],
-    ['m', 'La retourne fait l’atout. Ce soir, pour commencer : les cloches. L’atout prend tout le reste.'],
+    ['m', 'La carte qu’on retourne après la donne fait l’atout. Ce soir, pour commencer : les cloches. Le moindre atout l’emporte sur toutes les autres couleurs.'],
   ],
   'tut.t1': [
     ['m', 'Naïg entame.', 'label:n:name', 'look:m:n'],
     ['m', 'On fournit : si l’on a de la couleur demandée, on en joue. Vous avez un épi. Jouez-le.'],
+    ['m', 'La plus forte carte de la couleur demandée lève : elle ramasse tout.'],
   ],
   'tut.t1.mort': [
-    ['m', 'Le Mort parle en dernier. Il lève s’il peut, au plus juste. S’il ne peut pas, il donne sa plus petite.'],
+    ['m', 'Le Mort parle en dernier. Il lève s’il peut, au plus juste : de la plus petite carte qui suffit. S’il ne peut pas, il donne sa plus petite.'],
     ['-', 'C’est elle qui retourne la carte du mort. Elle le fait sans regarder le banc.'],
   ],
   'tut.t2': [
@@ -132,6 +134,8 @@ export const story = {
   ],
   'tut.end': [
     ['m', 'C’est un dit. Bien.', 'cam:m'],
+    ['f', 'Le tout est de ne pas lever la dernière.', 'cam:f'],
+    ['m', 'Ou de la faire lever à qui l’on veut entendre.', 'cam:m', 'look:m:player'],
     ['m', 'Maintenant on joue. Six cartes. Fañch, à toi de donner.', 'cam:table'],
   ],
 
@@ -145,6 +149,8 @@ export const story = {
   'd2.open': [
     ['-', 'La jeune femme s’est mise à fredonner, très bas, sans paroles. Son pied n’a pas cessé de bercer.', 'cam:n', 'music:hum'],
     ['-', 'Vous connaissez cet air. Non : vous croyez que vous allez le connaître.'],
+    ['-', 'Le garçon est allé vérifier la barre de la porte. Il l’avait déjà vérifiée.', 'cam:f', 'look:f:door'],
+    ['m', 'Laisse cette porte. Personne ne sort d’ici avant minuit.', 'cam:m', 'look:m:f'],
     ['m', 'À moi de donner.', 'cam:table'],
   ],
   'd3.open': [
@@ -153,6 +159,7 @@ export const story = {
     ['-', 'Le garçon a tourné la tête vers la porte. Pas les femmes.', 'look:f:door'],
     ['f', 'C’est votre bête qui s’impatiente.', 'cam:f', 'look:f:player'],
     ['-', 'Vous n’avez rien entendu qui ressemble à une bête.'],
+    ['-', 'La vieille a compté les chandelles du regard. Elle s’est arrêtée sur la vôtre.', 'cam:m', 'look:m:player'],
     ['n', 'À moi.', 'cam:table'],
   ],
   'act1.end': [
@@ -186,6 +193,19 @@ export const story = {
     ['-', 'Il l’a dit trop vite, et il le sait.'],
     ['m', 'Donne, Fañch.', 'cam:table'],
   ],
+  'd5.open.first': [
+    ['-', 'Vous posez la question que vous aviez gardée pour vous. Vous n’aviez pas prévu de le faire.', 'cam:table'],
+    ['v', 'La plus courte chandelle a son compte. Le compte de quoi ?'],
+    ['m', 'Son compte.', 'cam:m'],
+    ['n', 'Le compte de ses jours.', 'cam:n', 'look:n:player'],
+    ['m', 'Naïg !', 'look:m:n'],
+    ['n', 'Il l’a demandé. On doit, quand c’est demandé en face.'],
+    ['n', 'La plus courte chandelle ne voit pas le matin. C’est la règle ici, et dans toutes les maisons de la paroisse où un mort attend le dernier soir.', 'look:n:player'],
+    ['-', 'Vous regardez les chandelles. Vous les comptez. Vous cherchez la vôtre.', 'cam:table'],
+    ['f', 'Vous n’avez rien à craindre, vous.', 'cam:f', 'look:f:table'],
+    ['-', 'Il l’a dit trop vite, et il le sait.'],
+    ['m', 'Donne, Fañch.', 'cam:table'],
+  ],
   'd6.open': [
     ['m', 'L’an dernier aussi, on a veillé ici. C’était ma fille, sur le banc.', 'cam:m', 'look:m:mort'],
     ['m', 'Et à minuit, c’est mon aîné qui a eu son compte.', 'look:m:player'],
@@ -209,13 +229,17 @@ export const story = {
     ['v', 'Pourquoi m’appelez-vous ainsi ?'],
     ['m', 'Parce qu’on ne doit pas vous appeler autrement.', 'cam:m'],
   ],
+  'name.struck': [
+    ['-', 'Vous ouvrez la bouche pour dire que vous ne savez pas. Cela ne vient pas.'],
+    ['-', 'Autre chose vient.'],
+  ],
   'name.self': [
     ['v', 'Yann Riou.'],
     ['-', 'Vous l’avez dit avant de savoir que vous le saviez.', 'light:gutter'],
     ['-', 'La vieille se rassoit comme on tombe.', 'cam:m'],
     ['-', 'Le garçon a reculé jusqu’au mur.', 'cam:f'],
     ['n', 'Yann.', 'cam:n', 'look:n:player'],
-    ['n', 'Tu es né dans ce lit. Tu es mon mari. Tu es mort sur cette chaise, il y a un an cette nuit, au dernier coup de minuit.'],
+    ['n', 'Tu es né sous ce toit. Tu es mon mari. Tu es mort à cette table, il y a un an cette nuit, au dernier coup de minuit.'],
     ['m', 'Il l’a dit lui-même. Personne ici ne l’a nommé. Vous m’êtes témoins.', 'cam:m'],
   ],
   'name.told': [
@@ -226,7 +250,7 @@ export const story = {
     ['n', 'J’ai un dit qui me reste sur le cœur depuis un an, et personne ne m’a ôté de cran pour ça.', 'look:n:player'],
     ['n', 'Tu t’appelles Yann Riou.', 'light:gutter'],
     ['m', 'Naïg !'],
-    ['n', 'Tu es né dans ce lit. Tu es mon mari. Tu es mort sur cette chaise, il y a un an cette nuit, au dernier coup de minuit.'],
+    ['n', 'Tu es né sous ce toit. Tu es mon mari. Tu es mort à cette table, il y a un an cette nuit, au dernier coup de minuit.'],
     ['-', 'Le garçon a reculé jusqu’au mur.', 'cam:f'],
   ],
   'name.silence': [
@@ -239,10 +263,15 @@ export const story = {
     ['-', 'Ta chandelle. Tu l’as vue perdre des crans. Elle est entière.', 'cam:table'],
     ['m', 'On ne compte pas la cire de celui qui ne peut plus mourir.', 'cam:m'],
   ],
+  'name.look.candle.whole': [
+    ['-', 'Ta chandelle. Elle est entière. De toute la soirée, tu ne l’as pas vue baisser.', 'cam:table'],
+    ['m', 'On ne compte pas la cire de celui qui ne peut plus mourir.', 'cam:m'],
+  ],
   'name.look.mort': [
-    ['-', 'La vieille va au banc. Elle rabat le drap.', 'cam:mort', 'sfx:cloth'],
+    ['-', 'Ta mère va au banc. Elle soulève le drap.', 'cam:mort', 'sfx:cloth'],
     ['m', 'C’est ton père.'],
     ['-', 'Un vieil homme, la mâchoire nouée d’un linge. Tu le reconnais à la peur que tu as eue de lui, enfant. Elle revient avant son visage.'],
+    ['-', 'Elle laisse retomber le drap.', 'sfx:cloth'],
   ],
   'name.look.her': [
     ['n', 'Je t’ai attendu toute l’année. Je savais que tu passerais ce soir.', 'cam:n', 'look:n:player'],
@@ -250,10 +279,11 @@ export const story = {
     ['n', 'Il y a un mort ici. Tu es revenu.'],
   ],
   'name.after': [
-    ['m', 'Tu as gardé la charrette toute cette année, mon fils. Tu as fait tous les morts de la paroisse.', 'cam:m', 'look:m:player'],
+    ['m', 'Tu as gardé la charrette toute cette année, mon fils. Tu as mené tous les morts de la paroisse.', 'cam:m', 'look:m:player'],
     ['m', 'Tu ne t’en souviens pas. La charrette use le nom.'],
     ['f', 'Vingt-trois. Il y en a eu vingt-trois.', 'cam:f', 'look:f:table'],
-    ['-', 'Vingt-trois. Le chiffre ne te dit rien. Tes mains, elles, le savent.'],
+    ['-', 'Vingt-trois. Le nombre ne te dit rien. Tes mains, elles, le savent.'],
+    ['n', 'Le vingt-troisième est sur le banc. Avant-hier, il demandait l’heure à quelqu’un que nous ne voyions pas.', 'cam:n', 'look:n:mort'],
     ['-', 'Dehors, l’essieu a grincé. Tu sais maintenant à qui est la charrette, à la barrière.', 'sfx:axle'],
     ['v', 'Comment suis-je mort ?'],
     ['m', 'À ce jeu.', 'cam:m'],
@@ -272,14 +302,17 @@ export const story = {
     ['x', 'À minuit, cartes sur table. Le Veilleur entame. Qui lève la der a son compte.'],
   ],
   'mem.t2': [['-', 'Tu cherches la carte qui te sauverait. Tu la cherches bien : tu as toujours bien joué.']],
-  'mem.t3': [['-', 'L’homme en feutre joue sans hâte. Il a vu toutes tes cartes avant toi.']],
+  'mem.t3': [
+    ['-', 'L’homme en feutre joue sans hâte. Il a vu toutes tes cartes avant toi. Il regarde le banc, une fois.'],
+    ['l', 'Pas la petite.'],
+  ],
   'mem.t4': [['-', 'Il ne t’en reste qu’une. Elle n’a jamais été à toi.']],
   'mem.der': [
     ['@', '', 'sfx:bell12last', 'wait:900'],
     ['-', 'La der est pour toi.'],
     ['-', 'Quelqu’un a dit : « Ce n’est pas sa chandelle. » Tu ne sais plus qui. Peut-être personne.'],
     ['l', 'La chandelle est où elle est.'],
-    ['-', 'Le dernier coup de minuit. Tu n’entends pas le suivant.', 'sfx:silence', 'wait:2200'],
+    ['-', 'Le dernier coup de minuit. Tu ne l’entends pas finir.', 'sfx:silence', 'wait:2200'],
   ],
   'mem.back': [
     ['@', '', 'cam:wide', 'music:room', 'wait:800'],
@@ -294,9 +327,11 @@ export const story = {
     ['m', 'Maintenant tu sais ce que tu sais. Il reste une heure, et la règle n’a pas changé.', 'cam:m', 'look:m:player'],
     ['x', 'Après onze heures, la der coûte double. La dernière avant minuit, triple.'],
     ['x', 'La der du Veilleur rallume.'],
-    ['m', 'Si c’est toi qui lèves la der, tu rends de la cire à qui tu veux. C’est pour cela que ta chandelle se refaisait : tu te la rendais sans le savoir.'],
+    ['m', 'Si c’est toi qui lèves la der, tu rends de la cire à qui tu veux. C’est pour cela que ta chandelle ne baisse pas : ce que tu perds, tu te le rends sans le savoir.'],
     ['x', 'À minuit, la plus courte chandelle des vivants reste seule à table avec le Veilleur et le Mort. Quatre cartes, sur table. Le Veilleur entame. Qui lève la der prend la charrette.'],
     ['m', 'Si c’est le Mort : il charrie l’an qui vient, et personne d’autre ne s’en va.', 'look:m:mort'],
+    ['f', 'Personne d’autre cette nuit. Avant de passer, il m’a dit que s’il la prenait, il viendrait me chercher le premier.', 'cam:f', 'look:f:mort'],
+    ['m', 'Il la veut. Il disait : c’est encore marcher.', 'cam:m'],
     ['m', 'Si c’est le vivant : il passe au dernier coup de minuit, et il la prend.'],
     ['m', 'Si c’est toi : tu la gardes.', 'look:m:player'],
     ['f', 'Et un an de plus, on dit qu’il n’y a plus personne dessous.', 'cam:f'],
@@ -311,17 +346,17 @@ export const story = {
   ],
   'd8.open': [
     ['m', 'La dernière avant minuit. Elle coûte trois crans. C’est au Veilleur de la donner.', 'cam:m', 'look:m:player'],
-    ['-', 'Tu bats les cartes. Trente-deux. Tu en as battu d’autres, cette année, que tu ne te rappelles pas.', 'cam:table'],
+    ['-', 'Tu bats les cartes. Trente-deux.', 'cam:table'],
     ['-', 'Le chien a relevé la tête. Il sait ce que veut dire ce bruit-là.', 'sfx:dog'],
   ],
 
   // ───────────────────────────── MINUIT ─────────────────────────────
   'mid.measure': [
     ['@', '', 'cam:table', 'music:midnight', 'wait:800'],
-    ['-', 'La vieille prend le couteau, et s’en sert comme d’une toise. Elle mesure les chandelles l’une après l’autre.'],
+    ['-', 'Ta mère prend le couteau, et s’en sert comme d’une toise. Elle mesure les chandelles l’une après l’autre.'],
   ],
   'mid.swapped': [
-    ['-', 'Elle s’arrête sur les deux chandelles que tu as changées de place. Elle sait. Elles savent tous.'],
+    ['-', 'Elle s’arrête sur les deux chandelles que tu as changées de place. Elle sait. Ils savent tous.'],
     ['m', 'La chandelle est où elle est.', 'cam:m', 'look:m:player'],
     ['-', 'Elle l’a dit comme on rend une monnaie.'],
   ],
@@ -348,27 +383,28 @@ export const story = {
   'mid.deal': [
     ['x', 'À minuit, cartes sur table. Le Veilleur entame.'],
     ['-', 'Tu donnes quatre cartes à chacun, à découvert. Les autres se sont écartés de la table.', 'cam:table'],
-    ['-', 'Il n’y a plus rien de caché. Tu vois ce qu’il faut jouer pour garder la charrette, pour la laisser au mort, pour la donner.'],
+    ['-', 'Il n’y a plus rien de caché. Au-dessus de chaque carte, tu vois où elle mène encore la der.'],
+    ['-', 'L’an dernier, l’homme en feutre a vu les mêmes chemins. Il a choisi.'],
     ['-', 'Personne ne peut t’en empêcher. C’est cela, être assis à ta place.'],
     ['@', '', 'sfx:bellMidnightStart'],
     ['-', 'Au bourg, le premier coup de minuit.'],
   ],
   // Paroles du finaliste pendant la dernière donne (avant les levées 2, 3, 4).
   'mid.say.1.atoned.2': [['f', 'C’est ma main qui a changé les chandelles. Laisse ma main payer.', 'look:f:player']],
-  'mid.say.1.atoned.3': [['f', 'Je les connais tous, ceux de ma classe. J’irai les chercher doucement.']],
+  'mid.say.1.atoned.3': [['f', 'Je connais tout le monde, dans la paroisse. J’irai doucement.']],
   'mid.say.1.atoned.4': [['f', 'Regarde-moi, Yann. Rien qu’une fois comme avant.']],
   'mid.say.1.afraid.2': [['f', 'Pas moi. Yann, pas moi.', 'look:f:player']],
   'mid.say.1.afraid.3': [['f', 'Garde-la. Tu la tiens bien. Tu n’as fait de mal à personne, cette année.']],
   'mid.say.1.afraid.4': [['f', 'J’avais dix-huit ans. Il me l’a commandé.']],
   'mid.say.2.2': [['m', 'J’ai porté deux fils. Je peux bien porter une paroisse.', 'look:m:player']],
   'mid.say.2.3': [['m', 'Ne me la refuse pas pour me punir. Punis-moi autrement.']],
-  'mid.say.2.4': [['m', 'Si ton frère doit tomber là-bas, que ce soit sa mère qui vienne.']],
+  'mid.say.2.4': [['m', 'Si l’on doit venir pour ton frère cette année, que ce soit sa mère qui vienne.']],
   'mid.say.3.2': [['n', 'Laisse-moi la prendre.', 'look:n:player']],
   'mid.say.3.3': [['n', 'Un an, ce n’est rien. Je l’ai déjà fait, un an sans toi.']],
-  'mid.say.3.4': [['n', 'Tu ne me dois pas de vivre. Joue ce que tu veux, mais regarde-moi en jouant.']],
-  'mid.say.none.2': [['-', 'Sous le drap rabattu, le visage de ton père ne dit rien. Ses cartes parlent pour lui : il prend ce qu’il peut prendre.']],
-  'mid.say.none.3': [['-', 'Ta mère prie. Ce n’est pas pour lui. Tu ne sais pas si c’est pour toi.']],
-  'mid.say.none.4': [['-', 'Il te reste une carte, et à lui aussi.']],
+  'mid.say.3.4': [['n', 'Tu ne me dois pas la vie. Joue ce que tu veux, mais regarde-moi en jouant.']],
+  'mid.say.none.2': [['-', 'Sous le drap, le visage de ton père ne dit rien. Ses cartes parlent pour lui : il prend ce qu’il peut prendre.', 'sfx:bellStroke']],
+  'mid.say.none.3': [['-', 'Ta mère prie. Ce n’est pas pour lui. Tu ne sais pas si c’est pour toi.', 'sfx:bellStroke']],
+  'mid.say.none.4': [['-', 'Il te reste une carte, et à lui aussi.', 'sfx:bellStroke']],
   'mid.last': [
     ['@', '', 'sfx:bell12last', 'wait:1400'],
     ['-', 'Le douzième coup.'],

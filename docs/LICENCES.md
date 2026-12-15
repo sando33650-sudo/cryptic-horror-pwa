@@ -30,9 +30,9 @@ empruntée à un autre jeu ou à une banque de ressources.
 ## Sources et citations
 
 - Le jeu de cartes joué dans le récit est inventé pour ce projet.
-- Les croyances de Basse-Bretagne évoquées viennent principalement d'Anatole Le Braz, *La Légende de la Mort
-  chez les Bretons armoricains* (éditions de 1893 à 1928), œuvre du domaine public. Le jeu ne reproduit pas ce
-  texte ; ce qu'il en fait relève de la fiction. Le détail des sources est dans le dossier de recherche.
+- Le récit s'appuie sur des sources folkloriques et historiques anciennes, toutes du domaine public. Leur
+  titre dirait le sujet du jeu : elles sont détaillées dans `docs/SPOILERS/recherche-folklore-et-contexte.md`
+  et, dans le jeu, à l'écran « À propos » une fois la veillée terminée. Le jeu ne reproduit aucun de ces textes.
 - Les travaux scientifiques et les jeux cités dans `docs/recherche/` le sont à titre de référence ; aucun
   contenu protégé n'en est repris.
 

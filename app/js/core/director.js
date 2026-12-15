@@ -12,6 +12,8 @@
 import { Rng } from './rng.js';
 import { BEATS, newState, candleView } from './night.js';
 
+const LOOPS = ['murmur', 'baby', 'tick'];
+
 export const SAVE_VERSION = 1;
 export const SAVE_APP = 'la-derniere-levee';
 
@@ -154,6 +156,16 @@ export class Director {
           sc.labels[who] = st;
         } else if (cue.startsWith('music:')) sc.music = cue.slice(6);
         else if (cue.startsWith('cam:')) sc.cam = cue.slice(4);
+        else if (cue.startsWith('sfx:')) {
+          // Les sons continus (voix derrière la porte, enfant, battement) doivent reprendre après une interruption.
+          const name = cue.slice(4);
+          const base = name.endsWith('Stop') ? name.slice(0, -4) : name;
+          if (LOOPS.includes(base)) {
+            sc.loops = sc.loops || {};
+            if (base === name) sc.loops[base] = true;
+            else delete sc.loops[base];
+          }
+        }
       }
     }
   }
@@ -188,7 +200,7 @@ export class Director {
   /** Réplique d'ambiance, non bloquante, sans effet sur la partie. */
   bark(key) {
     if (this.replaying) return;
-    const v = this.text.barks[key];
+    const v = (this.named && this.text.barks[key + '.tu']) || this.text.barks[key];
     if (!v || !this.ui.bark) return;
     this.ui.bark(v[this.crng.int(v.length)], this.ctx());
   }

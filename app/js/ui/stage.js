@@ -101,11 +101,15 @@ export class Stage {
     // Budget de pixels : au-delà, on réduit la définition plutôt que de saturer la mémoire graphique.
     const budget = 2800000;
     if (cw * ch * dpr * dpr > budget) dpr = Math.sqrt(budget / (cw * ch));
+    const w = Math.round(cw * dpr);
+    const h = Math.round(ch * dpr);
+    // Rien n'a changé (barre d'adresse, clavier refermé…) : on ne réalloue pas la surface de dessin.
+    if (w === cv.width && h === cv.height && cw === this.W && ch === this.H) return;
     this.dpr = dpr;
     this.W = cw;
     this.H = ch;
-    cv.width = Math.round(cw * dpr);
-    cv.height = Math.round(ch * dpr);
+    cv.width = w;
+    cv.height = h;
     this.dirty = true;
   }
 
@@ -484,7 +488,7 @@ export class Stage {
     ctx.fillStyle = carve;
     ctx.font = '13px "IM Fell English", Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Y. RIOU — A. KERDU — 1912', 765, 158);
+    ctx.fillText('Y. RIOU — A. KERVELLA — 1912', 765, 158);
     // banc-coffre au pied du lit
     P(ctx, [600, 510, 930, 510, 936, 590, 594, 590], css(mix(INK, WOOD, 0.5 + 0.15 * fl)));
     // le chapeau rond, sur la planche

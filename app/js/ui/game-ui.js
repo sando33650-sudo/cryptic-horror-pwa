@@ -141,7 +141,7 @@ export class GameUi {
         return () => clearTimeout(id);
       });
     }
-    while (this.paused) await this.wait((res) => void this.pauseWaiters.push(res));
+    while (this.paused || this.held) await this.wait((res) => void this.pauseWaiters.push(res));
     this.guard();
   }
 
@@ -165,11 +165,25 @@ export class GameUi {
 
   setPaused(on) {
     this.paused = on;
-    if (!on) {
-      const l = this.pauseWaiters;
-      this.pauseWaiters = [];
-      l.forEach((f) => f());
-    }
+    if (!on) this.wake();
+  }
+
+  /** Page cachée (autre application, écran verrouillé) : rien ne se joue tant qu'on ne regarde pas. */
+  setHeld(on) {
+    this.held = on;
+    if (!on) this.wake();
+  }
+
+  wake() {
+    if (this.paused || this.held) return;
+    const l = this.pauseWaiters;
+    this.pauseWaiters = [];
+    l.forEach((f) => f());
+  }
+
+  /** Vrai pendant un court instant après l'apparition d'une commande : un toucher déjà en route ne compte pas. */
+  tooSoon(t0, ms = 350) {
+    return this.paused || performance.now() - t0 < ms / this.timeScale;
   }
 
   /** Quitte la partie : tout ce qui attendait est interrompu, l'écran de jeu est vidé. */
@@ -264,7 +278,7 @@ export class GameUi {
 
   /** Sous-titre d'un son : affiché si l'option est active, ou si le son est coupé. */
   caption(key) {
-    if (!(this.set.captions || !this.set.sound)) return;
+    if (!(this.set.captions || !this.set.sound || this.audio.blocked)) return; // son coupé ou bloqué : on l'écrit
     const s = this.text.ui[key];
     if (!s) return;
     const c = this.el.captions;
@@ -491,12 +505,13 @@ export class GameUi {
     e.next.classList.remove('ready');
     try {
       await this.wait((res) => {
+        const t0 = performance.now();
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'knock';
         b.textContent = t('table.knock');
         b.addEventListener('click', () => {
-          if (!this.paused) res();
+          if (!this.tooSoon(t0)) res();
         });
         box.appendChild(b);
         box.hidden = false;
@@ -819,49 +834,75 @@ export class GameUi {
     if (led == null) hint = t('table.lead' + tu);
     else if (p.legal.every((c) => suitOf(c) === led)) hint = t('table.mustFollow' + tu, { suit: t('suit.' + SUITS[led]) });
     else hint = t('table.free' + tu);
+    // À minuit, le Veilleur voit où mène chaque carte : c'est écrit au-dessus d'elle.
+    if (p.paths) hint = t('table.final.paths');
     this.setHint(hint);
     e.hand.classList.remove('waiting');
+    e.hand.classList.toggle('with-paths', !!p.paths);
+    const confirm = this.set.confirmCard || !!p.confirm;
     let armed = null;
     let card;
     try {
       card = await this.wait((res) => {
+        const t0 = performance.now();
         for (const b of e.hand.children) {
           const c = Number(b.dataset.card);
           const ok = legal.has(c);
           b.classList.toggle('legal', ok);
           b.classList.toggle('illegal', !ok);
           b.setAttribute('aria-disabled', ok ? 'false' : 'true');
+          if (p.paths && ok) {
+            const to = p.paths[c] || [];
+            const names = to.map((x) => t('final.path.' + x));
+            const tag = document.createElement('span');
+            tag.className = 'paths';
+            tag.setAttribute('aria-hidden', 'true');
+            tag.innerHTML = names.length ? names.map((n) => `<i>${esc(n)}</i>`).join('') : `<i class="none">${esc(t('final.path.none'))}</i>`;
+            b.appendChild(tag);
+            b.setAttribute(
+              'aria-label',
+              cardName(c, d.trump) + (names.length ? t('final.path.aria', { who: names.join(', ') }) : t('final.path.aria.none')),
+            );
+          }
           b.onclick = () => {
-            if (this.paused) return;
+            if (this.tooSoon(t0)) return;
             if (!ok) {
               this.shake(b);
               this.setHint(t('table.illegal') + ' ' + hint);
               return;
             }
-            if (this.set.confirmCard && armed !== c) {
+            if (confirm && armed !== c) {
               armed = c;
               for (const o of e.hand.children) o.classList.toggle('armed', o === b);
-              this.setHint(t('table.confirm'));
+              this.setHint(t('table.confirm' + tu));
               return;
             }
             res(c);
           };
         }
-        const idle = setTimeout(() => {
-          if (this.idleSaid || !this.tb || this.tb.kind !== 'donne') return;
+        // Si le joueur tarde, quelqu'un le dit — une fois par donne, jamais menu ouvert ni page cachée,
+        // et jamais avec des mots que le Veilleur n'a pas encore le droit d'entendre.
+        const idle = setInterval(() => {
+          if (this.paused || this.held || document.hidden) return;
+          if (++this.idleTicks < 10 || this.idleSaid || !this.tb || this.tb.kind !== 'donne') return;
           this.idleSaid = true;
-          const keys = ['idle.1', 'idle.2', 'idle.3'].filter((k) => this.text.barks[k]);
-          if (!keys.length) return;
-          const v = this.text.barks[keys[Math.floor(Math.random() * keys.length)]];
-          this.bark(v[Math.floor(Math.random() * v.length)]);
-        }, 50000);
-        return () => clearTimeout(idle);
+          const v = this.text.barks[this.tu ? 'idle.tu' : 'idle'];
+          if (v && v.length) this.bark(v[Math.floor(Math.random() * v.length)]);
+        }, 5000);
+        this.idleTicks = 0;
+        return () => clearInterval(idle);
       });
     } finally {
       for (const b of e.hand.children) {
         b.onclick = null;
         b.classList.remove('legal', 'illegal', 'armed');
+        const tag = b.querySelector('.paths');
+        if (tag) {
+          tag.remove();
+          b.setAttribute('aria-label', cardName(Number(b.dataset.card), d.trump));
+        }
       }
+      e.hand.classList.remove('with-paths');
       e.hand.classList.add('waiting');
     }
     this.setHint('');
@@ -889,11 +930,12 @@ export class GameUi {
     let card;
     try {
       card = await this.wait((res) => {
+        const t0 = performance.now();
         for (const b of e.hand.children) {
           const c = Number(b.dataset.card);
           b.classList.add(give ? 'legal' : 'pick');
           b.onclick = () => {
-            if (this.paused) return;
+            if (this.tooSoon(t0)) return;
             if (this.set.confirmCard && armed !== c) {
               armed = c;
               for (const o of e.hand.children) o.classList.toggle('armed', o === b);
@@ -1006,6 +1048,8 @@ export class GameUi {
     this.el.choices.hidden = true;
     this.hideCarton();
     this.audio.music(view.scene.music || null);
+    const loops = view.scene.loops || {};
+    for (const n of ['murmur', 'baby', 'tick']) this.audio.sfx(loops[n] ? n : n + 'Stop');
     const tb = view.table;
     if (tb) {
       const d = tb.d;
