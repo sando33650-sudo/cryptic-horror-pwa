@@ -253,7 +253,7 @@ export const ui = {
   ],
   'install.other': 'Dans le menu du navigateur, choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».',
   'install.done': 'Le jeu est installé sur cet appareil.',
-  'install.note': 'Sur iPhone et iPad, la partie commencée dans Safari ne suit pas l’application installée : installez d’abord, ou utilisez l’export.',
+  'install.note': 'Sur iPhone et iPad, la partie commencée dans Safari ne suit pas l’application installée : installez d’abord, ou utilisez l’export. Sans installation, Safari peut aussi effacer une partie laissée plusieurs jours sans visite.',
   'offline.ready': 'Le jeu est prêt hors connexion.',
 
   // ── À propos ──

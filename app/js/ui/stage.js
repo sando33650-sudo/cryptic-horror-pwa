@@ -119,7 +119,10 @@ export class Stage {
     const loop = (now) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
-      const every = this.reduce ? 200 : 33;
+      // Sous un écran plein (pause, réglages), la scène n'est presque plus visible : on la redessine au ralenti.
+      if (this.veil === undefined) this.veil = document.getElementById('overlay');
+      const veiled = !!this.veil && !this.veil.hidden && !this.veil.classList.contains('clear');
+      const every = veiled ? 250 : this.reduce ? 200 : 33;
       if (now - this.last < every) return;
       const dt = Math.min(0.1, (now - this.last) / 1000);
       this.last = now;

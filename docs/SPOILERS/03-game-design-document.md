@@ -32,7 +32,9 @@ donne (6 levées) → der → cran(s) perdu(s) + dit(s) → « une chose, une se
 - **Intermède** : le joueur regarde ou fait *une seule chose* dans la salle. Huit intermèdes pour une
   quinzaine de lieux : on ne voit pas tout, c'est voulu (irréversibilité, « one shot »).
 
-Durée visée : 1 h 30 à 3 h selon la vitesse de lecture. Environ 90 décisions, une centaine de passages.
+Durée : environ une heure (estimation d'un relecteur indépendant : 45 à 65 minutes pour environ 300 répliques
+et 3 100 mots ; aucune séance humaine ne l'a encore mesurée). L'ambition initiale était plus longue ; le jeu
+n'a pas été allongé artificiellement. Environ 90 décisions, un peu plus d'une centaine de passages.
 
 ## 3. Règles de la Veille (apparentes)
 
@@ -85,6 +87,11 @@ information parfaite). Aucun ne triche.
 | **Naïg** — joue juste (24 mondes, bruit faible) | *Évite* ; préfère que l'étranger la lève (elle veut l'entendre) | *Cherche* la der | *Cherche*, plus fort |
 | **Fañch** — joue trop vite (10 mondes, beaucoup d'à-peu-près) | *Pousse* la der vers l'étranger ; surtout pas lui | idem | idem — **sauf s'il a avoué** : alors il la *cherche* pour lui, et joue juste |
 
+**Première donne.** Exception voulue : à la donne 1, les trois poussent la der vers l'étranger (ils veulent
+l'entendre). Un joueur qui fuit la der la lève ainsi au moins une fois avant le nom dans 59 % des veillées
+simulées (85 % s'il joue au hasard, 99 % s'il la cherche) : assez pour que la plupart voient le mensonge rayé
+et la chandelle refaite, sans rien garantir. Les textes ont une variante pour qui ne les a pas vus.
+
 À minuit (cartes sur table, information parfaite) le vivant désigné joue au mieux de ce qu'il veut : Naïg et
 Marjan veulent la der ; Fañch la veut s'il a avoué, la fuit sinon (et préfère alors que le Veilleur la garde).
 
@@ -119,8 +126,9 @@ Le donneur choisit l'échange qui sert son intention. Première fois que quelqu'
 ### Conditions pour se nommer soi-même
 
 Avoir compris que l'enfant porte le nom de son père (berceau, ou question à Naïg) **et** connaître le nom de la
-maison (lit-clos, ou couvercle de la boîte). Dans les simulations, 9 à 23 % des joueurs automatiques y
-parviennent selon leur curiosité ; un joueur humain attentif devrait y arriver plus souvent.
+maison (lit-clos, ou couvercle de la boîte). Dans les simulations, 15 à 18 % des joueurs automatiques y
+parviennent ; un joueur humain attentif devrait y arriver plus souvent. Celui qui sait ne peut plus répondre
+« Je ne sais pas » : la réponse se raye.
 
 ### Lieux (intermèdes)
 
@@ -134,13 +142,15 @@ parviennent selon leur curiosité ; un joueur humain attentif devrait y arriver 
 
 ## 7. Les dits
 
-- **Questions aux vivants** : 26 au total (9 pour Fañch, 8 pour Marjan, 9 pour Naïg), réparties par acte ; on
-  propose d'abord celles de l'acte en cours. Certaines ont des conditions (savoir pour l'aîné ; avoir ouvert le
+- **Questions aux vivants** : 26 au total (9 pour Fañch, 8 pour Marjan, 9 pour Naïg), réparties par acte. Aux
+  actes I et II, on propose celles de l'acte en cours et celles qui restent des précédents ; à l'acte III,
+  seulement celles de l'acte III (les autres supposaient qu'on ne se connaissait pas). Certaines ont des conditions (savoir pour l'aîné ; avoir ouvert le
   couvercle ; avoir entendu la chanson).
-- **Dits du père** (quand le Mort lève) : trois par personnage, débloqués avec les actes. L'un d'eux (Marjan)
+- **Dits du père** (quand le Mort lève) : trois par personnage, débloqués avec les actes ; après le nom, on
+  passe directement au troisième. On ne propose que ceux qui ont encore quelque chose à dire. L'un d'eux (Marjan)
   lâche que l'an dernier, à onze heures, c'était la chandelle du père la plus courte — et rien de plus.
 - **Dits du Veilleur** (quand le joueur lève, avant le nom) : cinq questions, chacune avec un mensonge
-  impossible. Après la quatrième : « tu as tout dit ».
+  impossible, dont la place dans la liste change d'un dit à l'autre. Après la quatrième : « tu as tout dit ».
 - **Questions à effet** : l'aveu de Fañch (il change d'intention : il cherchera la der) ; l'aveu de Marjan
   (variante de fin) ; « l'enfant » (indice du nom) ; « le deuil », « le frère » (savoir pour l'aîné).
 - Le joueur n'entend jamais tout : une dizaine de dits par soirée (les siens compris), alors que la maison
@@ -154,8 +164,12 @@ parviennent selon leur curiosité ; un joueur humain attentif devrait y arriver 
   Mort — branche écrite).
 - **Donne** : quatre cartes chacun, visibles. Le jeu tire des donnes jusqu'à en trouver une où le Veilleur peut
   **forcer chacune des issues possibles**, quoi que fasse le vivant (recherche exhaustive). L'interface ne
-  conseille rien (« Tout est sur la table. ») : le joueur doit calculer, ou sentir.
-- **Douze coups** : un par carte jouée. Le dernier coup est la dernière carte.
+  conseille rien, mais elle **montre** : au-dessus de chaque carte jouable, les noms de ceux à qui elle peut
+  encore mener la der, recalculés à chaque coup ; une carte qui ne garantit plus rien porte « rien de sûr ».
+  Un second toucher est exigé pour jouer. (Ajout issu de la critique indépendante : sans ces marques, la fin
+  était un tirage, pas un choix.)
+- **Douze coups** : ils sonnent au fil des cartes ; le dernier accompagne la dernière levée. Quand personne
+  ne s'assoit (huit cartes seulement), les coups manquants tombent sur les répliques.
 
 ## 9. Les cinq fins et leurs variantes
 
@@ -179,7 +193,7 @@ Aucune fin n'est désignée comme la bonne ; chacune a un prix nommé.
 5. **Faire parler** : l'aveu de Fañch change son jeu et sa fin.
 
 Les simulations montrent que ces leviers pèsent réellement (voir `05-rapport-experimentation-detaille.md`) :
-selon le style, la finaliste est Naïg dans 28 à 59 % des soirées, Marjan dans 27 à 50 %, Fañch dans 6 à 15 %.
+selon le style, la finaliste est Naïg dans 28 à 63 % des soirées, Marjan dans 24 à 53 %, Fañch dans 3 à 12 %.
 
 ## 11. Irréversibilité et persistance
 

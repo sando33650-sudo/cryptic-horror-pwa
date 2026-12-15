@@ -67,13 +67,20 @@ interface abstraite et rend le nom du battement suivant.
 Conséquences : il n'existe aucun « chargement » d'un état antérieur ; fermer l'application à n'importe quel
 instant est sans risque ; la sauvegarde est petite (quelques kilo-octets).
 
-Format (clé `ldl.save.v1`) : `{ app, v, beat, s, rng, inputs, notes, bn, done, outcome }`. Le champ `v` versionne
-le format ; `validSave()` refuse tout objet d'une autre forme.
+Format (clé `ldl.save.v1`) : `{ app, v, beat, s, rng, inputs, notes, bn, done, outcome, rev }`. Le champ `v`
+versionne le format ; `rev` est l'horodatage (toujours croissant) de l'écriture. `validSave()` vérifie la forme
+en profondeur (types, état interne lisible et complet) et refuse tout le reste : une sauvegarde abîmée est
+ignorée, elle ne bloque pas le démarrage.
 
 ### Stockage
 
-- `localStorage` pour l'écriture synchrone à chaque décision ; copie de secours dans IndexedDB, relue si
-  `localStorage` a été purgé.
+- `localStorage` pour l'écriture synchrone à chaque décision ; copie de secours dans IndexedDB (écrite un peu
+  après, et sans attendre quand la page passe à l'arrière-plan). Au démarrage, la plus récente des deux copies
+  l'emporte (`rev`).
+- La lecture d'IndexedDB est bornée à 1,5 s : un navigateur qui ne répond pas n'empêche pas l'écran-titre.
+- Effacement volontaire : les deux copies sont supprimées tout de suite et une marque datée est posée ; une
+  copie plus ancienne que cette marque n'est jamais restaurée.
+- Si une écriture est refusée (stockage plein ou interdit), le joueur en est averti une fois.
 - `navigator.storage.persist()` est demandé (sans garantie sur iOS) ; l'état est affiché dans les réglages.
 - Si le stockage est refusé (navigation privée), le jeu fonctionne en mémoire et le dit.
 - Export : `LDL1.<somme de contrôle>.<base64url>`. L'import vérifie la somme, la forme et la version.
@@ -113,9 +120,13 @@ interrompt proprement le récit en cours ; la pause suspend les délais.
 
 - Un seul `AudioContext`, créé au premier geste **après** que le joueur a choisi de jouer avec le son ; relancé
   à chaque toucher si le système l'a suspendu ; suspendu quand la page passe à l'arrière-plan.
-- Si le son reste bloqué au retour (appel, verrouillage), un bouton « Toucher pour reprendre » apparaît.
+- Si le son reste bloqué au retour (appel, verrouillage), un bouton « Toucher pour reprendre » apparaît, et les
+  sons sont écrits à l'écran tant que le blocage dure. L'état est revérifié par une minuterie indépendante, car
+  la reprise peut ne jamais aboutir sur iOS.
+- Les sons continus du récit sont notés dans l'état de la scène et rétablis à la reprise d'une partie.
 - `navigator.audioSession.type` (iOS 16.4 et suivants) : `playback` par défaut (le son joue même avec le bouton
-  silencieux, comme un jeu) ; réglage pour respecter le mode silencieux (`ambient`).
+  silencieux, comme un jeu) ; réglage pour respecter le mode silencieux (`ambient`). La session n'est touchée
+  qu'une fois le son lancé par le joueur : ouvrir le jeu ne coupe pas une musique en cours.
 - Trois voies réglables séparément (musique, ambiance, effets) + volume général.
 - Garde-fou de sortie : un écrêteur doux, transparent jusqu'à mi-course, qui plafonne à 0,8 (−1,9 dBFS). Pas de
   compresseur : son gain de rattrapage varie d'un navigateur à l'autre.
@@ -134,10 +145,24 @@ interrompt proprement le récit en cours ; la pause suspend les délais.
   la fermeture complète. `clients.claim()` à l'activation rend le premier chargement jouable hors ligne.
 - La liste de mise en cache et l'empreinte de version sont générées (`tools/build-precache.mjs`) ; un test
   échoue si elles ne sont plus à jour.
+- Le script du service worker est demandé sans cache HTTP (`updateViaCache: 'none'`) ; une nouvelle version est
+  recherchée au retour sur la page, au plus toutes les trente minutes. Rien n'est appliqué sans le joueur.
+
+### Vie de la page
+
+- Page cachée (autre application, verrouillage, appel) : le dessin s'arrête, le son est suspendu, le récit ne
+  s'écoule plus (`setHeld`), la copie de secours est écrite sans attendre.
+- Pendant la veillée, l'écran est maintenu allumé (`navigator.wakeLock`, Safari 16.4 ; 18.4 pour une application
+  installée). Le verrou est relâché en pause et à l'écran-titre, redemandé au retour. Sans l'API : aucun effet.
+- Une commande qui vient d'apparaître ignore les touchers pendant 350 ms (un second toucher déjà parti ne joue
+  pas une carte à la place du joueur).
+- Sous un écran plein (pause, réglages), la scène n'est redessinée que quatre fois par seconde.
+- Toute erreur inattendue ramène à l'écran-titre avec un message ; il n'y a pas d'écran noir sans issue.
 
 ## 8. Accessibilité
 
-- Texte : trois tailles ; vitesse d'apparition réglable jusqu'à « immédiate » ; contraste renforcé.
+- Texte : trois tailles (18,7 / 22,0 / 25,8 px mesurés sur un iPhone émulé) ; vitesse d'apparition réglable
+  jusqu'à « immédiate » ; contraste renforcé (réglage du jeu, ou préférence système `prefers-contrast`).
 - Rythme du jeu de cartes réglable ; confirmation optionnelle de chaque carte ; aucune action chronométrée.
 - « Réduire les effets » : plus de vacillement, de fondus ni de tremblements (activé d'office si le système
   demande moins d'animations).
@@ -147,6 +172,9 @@ interrompt proprement le récit en cours ; la pause suspend les délais.
   reprend chaque réplique, chaque carte jouée, chaque son sous-titré et l'état des chandelles.
 - Cibles tactiles d'au moins 44 points ; aucun geste complexe (ni glisser, ni appui long, ni clavier).
 - Pause à tout moment ; relecture des dernières répliques ; avertissement de contenu avant de commencer.
+- Sous un écran de réglages ou de pause, le jeu est rendu inerte (`inert`) et le focus est rendu à la fermeture.
+- Lors de la dernière séquence, les conséquences possibles de chaque carte sont écrites au-dessus d'elle et
+  dans son nom accessible, et un second toucher est exigé.
 
 ## 9. Vie privée et sécurité
 

@@ -180,6 +180,44 @@ Ce qui a été changé :
 - **Donne pour rire** : l'entame des adversaires est fixée, et un test parcourt toutes les façons de la jouer
   pour prouver que la der revient toujours au joueur.
 
+### B.5 Après la passe de corrections des revues (15 décembre)
+
+Les tableaux B.1 à B.3 décrivent le jeu **avant** les corrections issues des revues critiques
+(`06-revues-critiques.md`). Ces corrections ont touché la conduite des personnages à la première donne et le
+choix des dits. La simulation a été relancée (120 veillées par style) :
+
+| Style du joueur | Fañch | Marjan | Naïg | Personne | Passages | Dits |
+|---|---|---|---|---|---|---|
+| Au hasard | 8 % | 33 % | 56 % | 3 % | 108 | 9,6 |
+| Évite la der | 3 % | 40 % | 58 % | 0 % | 107 | 9,9 |
+| Cherche la der | 8 % | 35 % | 52 % | 6 % | 108 | 8,7 |
+| Cherche, rallume Naïg | 9 % | 53 % | 28 % | 9 % | 108 | 8,7 |
+| Cherche, rallume Marjan | 8 % | 24 % | 63 % | 6 % | 108 | 8,7 |
+| Évite, puis cherche à l'acte III et rallume Naïg | 12 % | 41 % | 44 % | 3 % | 104 | 8,7 |
+
+Qui lève la der, par acte, pour les trois styles de base (Joueur / Fañch / Marjan / Naïg / Mort, en %) :
+
+| | Acte I | Acte II | Acte III |
+|---|---|---|---|
+| Au hasard | 38 / 9 / 12 / 8 / 34 | 18 / 3 / 18 / 42 / 20 | 11 / 6 / 29 / 44 / 10 |
+| Évite | 21 / 10 / 14 / 8 / 46 | 5 / 3 / 17 / 44 / 31 | 4 / 4 / 32 / 47 / 14 |
+| Cherche | 57 / 5 / 9 / 5 / 24 | 39 / 2 / 15 / 30 / 14 | 35 / 2 / 28 / 32 / 3 |
+
+Sonde de la première donne (150 veillées par style) — qui lève la der à la donne 1 :
+
+| | Joueur | Fañch | Marjan | Naïg | Mort |
+|---|---|---|---|---|---|
+| Évite | 24 % | 9 % | 13 % | 14 % | 41 % |
+| Au hasard | 37 % | 9 % | 16 % | 12 % | 25 % |
+| Cherche | 59 % | 7 % | 7 % | 11 % | 17 % |
+
+Et sur toute la partie avant le nom : le joueur lève au moins une der dans 59 % (évite), 85 % (hasard), 99 %
+(cherche) des veillées ; il voit la chandelle se refaire dans 55 %, 80 %, 98 % des cas. Se nomme soi-même :
+15 à 18 % des joueurs automatiques.
+
+Lecture : la passe de corrections n'a pas dégradé l'équilibre. Les leviers du joueur sur la désignation restent
+nets (rallumer Naïg la fait passer de 52 à 28 %). Fañch reste le finaliste le plus rare (3 à 12 %).
+
 ## C. Essais d'interface et de son
 
 Voir `docs/RAPPORT-DE-TESTS.md` (rien n'y révèle le récit). Points propres au récit :

@@ -70,8 +70,14 @@ styles opposés. Corrections apportées grâce à lui :
 | Trop peu de moments de parole (7,4 par soirée en moyenne) | Règle ajustée dans le dernier tiers : 8,6 à 10 selon le style de jeu |
 | Une situation rare (jusqu'à 8 % des soirées) sort du cas général | Elle a sa propre branche écrite, au lieu d'un hasard forcé |
 
-Mesures finales : environ 90 décisions et une centaine de passages par soirée ; aucune soirée bloquée ; aucune
-issue obtenue systématiquement, quel que soit le style.
+Mesures finales : environ 90 décisions et un peu plus d'une centaine de passages par soirée ; aucune soirée
+bloquée ; aucune issue obtenue systématiquement, quel que soit le style.
+
+Après la passe de corrections issue des revues indépendantes (qui a modifié la conduite des personnages au tout
+début de la partie), la simulation a été relancée à l'identique et complétée par une sonde ciblée (150 soirées
+par style) : l'équilibre n'est pas dégradé ; les leviers du joueur sur l'issue restent nets ; un personnage
+reste nettement plus rare que les autres à un moment clef (3 à 12 % des soirées selon le style), ce qui est
+cohérent avec son caractère mais signifie que peu de joueurs verront ce qui en découle.
 
 ## 4. Prototypes d'interface et de son
 
@@ -81,6 +87,7 @@ issue obtenue systématiquement, quel que soit le style.
 | Page d'essai de la scène (`app/dev/stage.html`, hors du jeu installé) | A servi à régler lumières, regards et cadrages sans rejouer la soirée |
 | Moteur sonore entièrement synthétisé ; mesure de chaque son rendu hors ligne | Première version : limiteur inadapté (gain ajouté d'environ 7 dB) et un timbre inaudible ; deuxième version conforme aux limites fixées (voir le rapport de tests) |
 | Sauvegarde par journal : interrompre n'importe où, reprendre exactement | Validée par 33 scénarios d'interruption automatisés, puis par 6 rechargements en navigateur |
+| Indications portées par les cartes lors de la dernière séquence (ajout demandé par la critique) | Première version invisible à l'écran alors que les essais automatiques passaient ; trouvée par capture d'écran, corrigée, puis couverte par un contrôle de visibilité réelle |
 
 ## 5. Ce qui n'a pas été expérimenté
 

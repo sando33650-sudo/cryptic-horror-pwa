@@ -74,7 +74,7 @@ connaissance de cause. Le joueur attentif peut atteindre les strates 4 et 5 avan
 | 1885 | Naissance de Yann, l'aîné |
 | mars 1894 | Naissance de Fañch (classe 1914) |
 | 1897 | Naissance de Katell |
-| juin 1912 | Yann épouse Naïg (Anna Kerdu — *Kerdu* : « décembre », en breton du Trégor). Le lit-clos porte, au couteau : « Y. RIOU — A. KERDU — 1912 » |
+| juin 1912 | Yann épouse Naïg (Anna Kervella). Le lit-clos porte, au couteau : « Y. RIOU — A. KERVELLA — 1912 » |
 | 28 déc. 1912 | Katell meurt de fièvre, à quinze ans |
 | 31 déc. 1912 | Veillée de Katell. Le Veilleur d'alors — « un homme en feutre, que personne n'a nommé de la soirée » (*hors-texte* : le vieux Lom, sabotier, dernier mort de 1911) — vient jouer. À onze heures passées, la chandelle de Goulven est la plus courte. Il ordonne à Fañch (dix-huit ans) de l'échanger avec celle de Yann pendant que Yann rentre du bois. Marjan voit. Personne ne dit rien. À minuit, cartes sur table : le Veilleur regarde la chandelle marquée « G » devant Yann, dit « La chandelle est où elle est », et joue. Yann lève la der. On le trouve assis, les cartes à la main. Katell passe comme une morte ordinaire |
 | 1913 | Yann tient la charrette : vingt-trois morts dans la paroisse. Au printemps, Goulven grave lui-même sa défense dans le couvercle de la boîte : LA CHANDELLE EST OÙ ELLE EST. Au pardon de mai, Fañch, qui a bu, avoue tout à Naïg. Elle accouche à la Saint-Jean d'un garçon, Yannig. Quelqu'un garde un an, sous le fond de la boîte, les deux bouts de chandelle (G et Y) |
@@ -144,8 +144,9 @@ vous devriez un dit. » Premier dit du Veilleur : *D'où venez-vous ?* — l'une
 visible mais ne peut pas être dite.
 
 ### Acte I — avant dix heures (donnes 1 à 3)
-La famille joue « proprement » : tous évitent la der ; Fañch la pousse vers l'étranger ; Marjan préfère qu'elle
-tombe sur le Mort ou sur l'étranger. Dits modestes, intermèdes d'exploration. Fausse piste folk horror à plein.
+À la première donne, les trois poussent la der vers l'étranger : on veut l'entendre (et le joueur éprouve tôt
+la règle). Ensuite la famille joue « proprement » : tous évitent la der ; Fañch la pousse vers l'étranger ;
+Marjan préfère qu'elle tombe sur le Mort ou sur l'étranger. Deux répliques de menace ouvrent les donnes 2 et 3. Dits modestes, intermèdes d'exploration. Fausse piste folk horror à plein.
 **Fin d'acte** : dix heures sonnent ; le petit pleure, Naïg passe avec lui près du voyageur ; l'enfant se tait
 et lui tend la main. « Il ne va jamais vers les étrangers. »
 
@@ -156,15 +157,22 @@ la chandelle qui se refait, l'écuelle servie « pour vous », le miroir voilé,
 **Fin d'acte** : onze heures. Règle : « À onze heures, le Veilleur dit son nom, s'il le sait. »
 - Si le joueur a trouvé le nom (lit-clos, berceau, chien…) : il peut dire **« Yann Riou »** lui-même.
 - Sinon : « Je ne sais pas » — et Naïg enfreint la règle : elle le nomme.
+- S'il a trouvé les indices et choisit quand même « Je ne sais pas », la réponse **se raye** comme un mensonge :
+  le Veilleur ne ment pas, même sur lui-même.
+- Les trois regards qui suivent (le mort, la chandelle, les siens) s'enchaînent tous ; celui que le joueur
+  choisit vient en premier. Marjan compte : « Le vingt-troisième est sur le banc. »
 
 ### Le souvenir — 31 décembre 1912 (jouable)
-Même table. En face, à la place du joueur : un grand homme en feutre. Sur le banc, un petit corps. Devant le
+Même table. En face, à la place du joueur : un grand homme en feutre (le chapeau rond aperçu dès l'entrée,
+sur la planche, que personne ne porte ; il revient à minuit). Sur le banc, un petit corps. Devant le
 joueur, une chandelle très courte, marquée « G ». Quatre cartes, sur table. Quoi qu'il joue, il lève la der :
 le joueur éprouve, de l'autre côté, ce qu'il infligera à minuit. « La chandelle est où elle est. »
 
 ### Acte III — avant minuit (donnes 7 et 8)
-On se tutoie. Nouvelles règles dites : la der coûte deux crans, puis trois — et autant de dits que de crans ;
-*la der du Veilleur rallume*. Naïg et Marjan veulent toutes deux la plus courte chandelle ; Fañch aussi s'il a
+On se tutoie. Les questions des deux premiers actes ne sont plus proposées (elles vouvoyaient) ; les dits du
+père passent à leur dernière version. Nouvelles règles dites : la der coûte deux crans, puis trois — et autant de dits que de crans ;
+*la der du Veilleur rallume*. Fañch et Marjan disent ce que le père attend de cette nuit (il veut la der :
+« c'est encore marcher »). Naïg et Marjan veulent toutes deux la plus courte chandelle ; Fañch aussi s'il a
 avoué. Le joueur peut bloquer, aider, rallumer, aller parler à chacun, prendre son fils, retrouver son chien.
 **Au dernier intermède**, un geste de plus lui est offert : *changer deux chandelles de place* — « Tu sais ce
 qu'une main peut faire. Tu l'as vu faire. » — ou n'y pas toucher. S'il le fait, l'épilogue s'en souvient :
@@ -173,7 +181,9 @@ qu'une main peut faire. Tu l'as vu faire. » — ou n'y pas toucher. S'il le fai
 ### Minuit — la dernière levée
 Le finaliste (la plus courte chandelle des vivants ; à égalité, la dernière à avoir levé ; si aucune n'a perdu
 de cran, personne) s'assoit. Quatre cartes, sur table, le Veilleur entame. La donne est tirée jusqu'à ce que le
-Veilleur puisse *forcer* chacune des trois issues : la fin est un choix joué. Les douze coups sonnent pendant
+Veilleur puisse *forcer* chacune des trois issues : la fin est un choix joué. Au-dessus de chaque carte
+jouable, le jeu écrit à qui elle peut encore mener la der (« toi », « le Mort », « ta mère »…) et demande un
+second toucher pour la jouer : le joueur choisit en connaissance de cause. Les douze coups sonnent pendant
 les quatre levées.
 
 ## 7. Les fins
@@ -218,7 +228,7 @@ Chaque élément est anodin à la première lecture et exact à la seconde.
 10. Ses réponses aux dits lui « viennent » : « Je transporte. » Le mensonge ne peut pas être dit.
 11. L'horloge est arrêtée, et pourtant on entend battre : la vrillette, « l'horloge de la mort ».
 12. Naïg porte le deuil « depuis un an ce soir ». Le petit s'appelle Yannig, « comme son père ».
-13. Le lit-clos : « Y. RIOU — A. KERDU — 1912 ». Le chapeau rond, sur la planche, que personne ne porte.
+13. Le lit-clos : « Y. RIOU — A. KERVELLA — 1912 ». Le chapeau rond, sur la planche, que personne ne porte.
 14. Fañch : « Vous n'avez rien à craindre, vous. » Naïg, en breton : « C'est lui. »
 15. Naïg prend la der exprès ; Marjan l'en empêche : les cartes disent ce qu'elles taisent.
 16. Le grincement du berceau et celui de la charrette ont le même timbre.

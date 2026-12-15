@@ -132,7 +132,7 @@ Tout est synthétisé à l'exécution ; il n'existe aucun fichier sonore. Trois 
 | **Les lèvres** | Aucun son : les lèvres de Marjan remuent (image et texte) | Elle prie | Elle n'évite plus la der |
 | **Les doigts** | Tambourinement | Fañch s'impatiente | Il pousse la der vers le joueur |
 | **La vrillette** | Un tic-tac alors que l'horloge est arrêtée | Une horloge | « L'horloge de la mort » : un insecte dans le bois, présage |
-| **Les cloches** | Dix coups, onze coups, puis douze coups un à un | L'heure | Chaque coup de minuit est une carte jouée ; le dernier est la dernière levée |
+| **Les cloches** | Dix coups, onze coups, puis douze coups un à un | L'heure | Les coups de minuit tombent sur les cartes jouées ; le dernier accompagne la dernière levée |
 | **Le murmure** | Derrière la porte, quelqu'un récite à mi-voix ; la voix se tait au premier coup | Les prières d'une veillée | On s'est tu dès le premier coup : on l'attendait |
 | **Le cri** | Un seul cri, bref, étouffé, jamais soudain | — | Celui de la mère, dans les deux fins où Fañch lève la der : « tu n'étais plus là pour l'entendre, l'an dernier » |
 | **Le chien** | Un gémissement doux, pas un hurlement | Un chien affectueux | Il a reconnu son maître ; l'intersigne attendu (hurler à la mort) n'a pas lieu |

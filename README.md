@@ -11,7 +11,8 @@ jouable hors connexion, entièrement tactile. En français (architecture prête 
 
 ## Ce que c'est
 
-- Une seule veillée, d'une heure et demie à trois heures, qui s'enregistre seule et se reprend à tout moment.
+- Une seule veillée, d'une heure environ (estimation ; aucune séance humaine ne l'a encore mesurée), qui
+  s'enregistre seule et se reprend à tout moment.
 - Aucune publicité, aucun achat, aucun compte, aucune collecte de données, aucun serveur : un site statique.
 - Aucune image ni aucun son enregistrés : le décor est dessiné et le son synthétisé par le programme.
 - Aucune dépendance à l'exécution : JavaScript natif (modules ES), HTML, CSS. Poids total : environ 1,2 Mo.
