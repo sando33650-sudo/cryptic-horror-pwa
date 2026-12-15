@@ -10,6 +10,12 @@ export function cardName(c, trump) {
   return base + (trump === suitOf(c) ? t('card.trump') : '');
 }
 
+/** Le nom de la carte dans une phrase : « le roi de cloches », « l'as d'épis ». */
+export function cardNameThe(c) {
+  const suit = SUITS[suitOf(c)];
+  return t(suit === 'epis' ? 'card.name' : 'card.name.c', { rank: t('rank.the.' + RANKS[rankOf(c)]), suit: t('suit.' + suit) });
+}
+
 export function cardEl(c, { trump = null, tag = 'div' } = {}) {
   const el = document.createElement(tag);
   const suit = SUITS[suitOf(c)];

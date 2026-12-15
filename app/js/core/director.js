@@ -40,7 +40,7 @@ export class Director {
       this.s = JSON.parse(save.s);
       this.rng.state = save.rng;
       this.queue = save.inputs.slice();
-      this.snap = { beat: save.beat, s: save.s, rng: save.rng, inputs: save.inputs.slice() };
+      this.snap = { beat: save.beat, s: save.s, rng: save.rng, inputs: save.inputs.slice(), notes: save.bn || { ...this.notes } };
       this.replaying = this.queue.length > 0;
       this.resumed = true;
     } else {
@@ -62,6 +62,7 @@ export class Director {
       rng: this.snap.rng,
       inputs: this.snap.inputs,
       notes: this.notes,
+      bn: this.snap.notes,
       done: this.snap.beat === 'after',
       outcome: this.s.outcome ?? null,
     };
@@ -84,7 +85,7 @@ export class Director {
       const fn = BEATS[this.beat];
       if (!fn) throw new Error(`battement inconnu : ${this.beat}`);
       if (!first) {
-        this.snap = { beat: this.beat, s: JSON.stringify(this.s), rng: this.rng.state, inputs: [] };
+        this.snap = { beat: this.beat, s: JSON.stringify(this.s), rng: this.rng.state, inputs: [], notes: { ...this.notes } };
         this.persist();
       }
       let next;
@@ -113,12 +114,20 @@ export class Director {
       this.beat = next;
     }
     this.beat = 'after';
-    this.snap = { beat: 'after', s: JSON.stringify(this.s), rng: this.rng.state, inputs: [] };
+    this.snap = { beat: 'after', s: JSON.stringify(this.s), rng: this.rng.state, inputs: [], notes: { ...this.notes } };
     this.persist();
     return this.s;
   }
 
   // ───────────── outils offerts aux battements ─────────────
+
+  /**
+   * Ce que le joueur avait fait hors récit quand le battement a commencé. Le récit ne lit que cela :
+   * un geste fait en cours de battement ne compte qu'au suivant, et la relecture reste fidèle.
+   */
+  get beatNotes() {
+    return (this.snap && this.snap.notes) || this.notes;
+  }
 
   get named() {
     return !!this.s.flags.named;

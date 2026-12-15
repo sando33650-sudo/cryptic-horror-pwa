@@ -622,7 +622,7 @@ export const BEATS = {
       await g.candles({ kind: 'notch', who: taker, cost });
       // Autant de dits que de crans : après onze heures, la der coûte double, puis triple.
       for (let k = 0; k < cost; k++) {
-        const qs = availableQuestions(s, taker, g.notes);
+        const qs = availableQuestions(s, taker, g.beatNotes);
         if (!qs.length) {
           await g.say('dit.none');
           break;
@@ -671,7 +671,7 @@ export const BEATS = {
   name: async (g) => {
     const s = g.s;
     await g.say('name.bell');
-    const canSelf = !!s.flags.clueYannig && (!!s.flags.clueRiou || !!g.notes.lid);
+    const canSelf = !!s.flags.clueYannig && (!!s.flags.clueRiou || !!g.beatNotes.lid);
     let asked = false;
     let c;
     for (;;) {

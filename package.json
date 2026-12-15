@@ -1,6 +1,6 @@
 {
   "name": "la-derniere-levee",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Jeu narratif PWA — sources, tests et outils.",

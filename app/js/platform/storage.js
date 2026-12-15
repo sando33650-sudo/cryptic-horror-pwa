@@ -9,7 +9,7 @@ const DB = 'la-derniere-levee';
 export const DEFAULT_SETTINGS = {
   v: 1,
   sound: true,
-  vol: { master: 0.8, music: 0.7, ambience: 0.75, sfx: 0.8 },
+  vol: { master: 0.9, music: 0.8, ambience: 0.8, sfx: 0.85 },
   captions: false,
   silentSwitch: false,
   textSize: 0,

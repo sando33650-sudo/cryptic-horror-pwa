@@ -984,22 +984,26 @@ export class Stage {
     ctx.fillRect(4200, -500, 1600, 2400);
     // ciel bas
     const g = ctx.createLinearGradient(0, 0, 0, 620);
-    g.addColorStop(0, css([8, 10, 15]));
-    g.addColorStop(1, css([22, 28, 38]));
+    const dawn = !!this.dawn; // l'aube du lendemain : le ciel pâlit, la fenêtre est éteinte, la charrette est partie
+    g.addColorStop(0, css(dawn ? [30, 36, 50] : [8, 10, 15]));
+    g.addColorStop(0.7, css(dawn ? [96, 92, 100] : [18, 23, 32]));
+    g.addColorStop(1, css(dawn ? [176, 146, 120] : [22, 28, 38]));
     ctx.fillStyle = g;
     ctx.fillRect(4200, -500, 1600, 1120);
     // la maison, basse, et sa fenêtre
     this.blob(ctx, [4860, 560, 4876, 470, 5010, 430, 5150, 470, 5164, 560], css([6, 7, 9]));
     this.poly(ctx, [5108, 440, 5126, 440, 5126, 400, 5108, 400], css([6, 7, 9]));
     const f = this.flick(1);
-    ctx.globalCompositeOperation = 'lighter';
-    const gl = ctx.createRadialGradient(4996, 512, 2, 4996, 512, 150);
-    gl.addColorStop(0, css(AMBER, 0.55 * f));
-    gl.addColorStop(1, css(AMBER, 0));
-    ctx.fillStyle = gl;
-    ctx.fillRect(4840, 360, 320, 320);
-    ctx.globalCompositeOperation = 'source-over';
-    this.poly(ctx, [4980, 498, 5012, 498, 5012, 528, 4980, 528], css(mix(AMBER, GLOW, 0.6 * f)));
+    if (!dawn) {
+      ctx.globalCompositeOperation = 'lighter';
+      const gl = ctx.createRadialGradient(4996, 512, 2, 4996, 512, 150);
+      gl.addColorStop(0, css(AMBER, 0.55 * f));
+      gl.addColorStop(1, css(AMBER, 0));
+      ctx.fillStyle = gl;
+      ctx.fillRect(4840, 360, 320, 320);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    this.poly(ctx, [4980, 498, 5012, 498, 5012, 528, 4980, 528], css(dawn ? [20, 22, 28] : mix(AMBER, GLOW, 0.6 * f)));
     this.poly(ctx, [4995, 498, 4997, 498, 4997, 528, 4995, 528], css(INK));
     // talus du chemin creux
     this.blob(ctx, [4200, 1400, 4200, 520, 4380, 470, 4560, 540, 4700, 640, 4780, 1400], css([5, 6, 7]));
@@ -1019,7 +1023,7 @@ export class Stage {
     }
     ctx.stroke();
     // le chemin, pâle
-    this.blob(ctx, [4760, 1400, 4900, 640, 4980, 566, 5040, 566, 5130, 640, 5260, 1400], css([24, 27, 33]));
+    this.blob(ctx, [4760, 1400, 4900, 640, 4980, 566, 5040, 566, 5130, 640, 5260, 1400], css(dawn ? [58, 56, 60] : [24, 27, 33]));
     // la barrière, la charrette, la bête blanche
     ctx.strokeStyle = css([4, 5, 6]);
     ctx.lineWidth = 4;
@@ -1033,6 +1037,7 @@ export class Stage {
     ctx.moveTo(4966, 590);
     ctx.lineTo(4966, 648);
     ctx.stroke();
+    if (dawn) return;
     this.poly(ctx, [5080, 640, 5190, 632, 5196, 668, 5086, 676], css([4, 5, 6]));
     ctx.beginPath();
     ctx.arc(5140, 684, 26, 0, 7);
