@@ -236,6 +236,7 @@ export class Director {
       donne: s.donne,
       candles: candleView(s),
       table: this.table,
+      finalist: s.finalist,
       flags: s.flags,
     };
   }

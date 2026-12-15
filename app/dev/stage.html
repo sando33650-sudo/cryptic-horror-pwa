@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>html,body{margin:0;height:100%;background:#000}canvas{width:100vw;height:100vh;display:block}
+@font-face{font-family:"IM Fell English";src:url(../assets/fonts/IMFellEnglish-400.woff2) format("woff2")}</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { Stage } from '../js/ui/stage.js';
+const q = new URLSearchParams(location.search);
+const st = new Stage(document.getElementById('c'));
+st.reduce = q.get('reduce') === '1';
+st.setCam(q.get('cam') || 'wide', true);
+st.setPlay(q.get('play') === '1');
+st.setCandles({0:12,1:9,2:11,3:6,4:10}, true);
+st.setFans({1:4,2:4,3:4});
+st.setLook('m', q.get('lm')||'player'); st.setLook('n', q.get('ln')||'player'); st.setLook('f', q.get('lf')||'table');
+if (q.get('bare')) st.bareHead = true;
+await document.fonts.load('13px "IM Fell English"');
+st.t = 3.3; st.update(0.016); st.draw(); st.start();
+window.stage = st; window.ready = true;
+</script>

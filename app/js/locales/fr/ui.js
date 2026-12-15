@@ -65,6 +65,15 @@ export const ui = {
   'table.swap.take.tu': 'Et laquelle lui reprends-tu ?',
   'table.swap.skip': 'Ne rien changer',
   'table.knock': 'Frapper',
+  'table.swap.ai': '{who} donne {a} au Mort, et lui reprend {b}.',
+  'table.swap.you': 'Vous donnez {a} au Mort, et lui reprenez {b}.',
+  'table.swap.you.tu': 'Tu donnes {a} au Mort, et lui reprends {b}.',
+  'table.dealer': '{who} donne',
+  'table.dealer.you': 'Vous donnez',
+  'table.dealer.you.tu': 'Tu donnes',
+  'table.memory': '31 décembre 1912',
+  'table.midnight': 'Minuit',
+  'table.forfun': 'Pour rire',
   'table.wins': '{who} lève',
   'table.plays': '{who} joue {card}',
   'table.candle': 'Chandelle de {who} : {n} crans',
@@ -111,6 +120,7 @@ export const ui = {
 
   // ── Exploration ──
   'explore.title': 'Une chose, une seule',
+  'explore.confirm': 'Toucher encore pour choisir',
   'explore.hint': 'Touchez ce que vous voulez regarder.',
   'explore.hint.tu': 'Touche ce que tu veux regarder.',
 

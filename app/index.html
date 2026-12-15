@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>La Dernière Levée</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="La Dernière Levée — une veillée. Jeu narratif d’horreur psychologique, à jouer une fois, en une soirée.">
+<meta name="theme-color" content="#0b0907">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="La Dernière Levée">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/Spectral-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="s-epis" viewBox="0 0 24 24"><path d="M11.2 23V9h1.6v14zM12 6c-2.2-1.6-2.2-4 0-6 2.2 2 2.2 4.4 0 6zM11.4 11.4c-3 .2-5.2-1.6-5.4-4.6 3-.2 5.2 1.6 5.4 4.6zm1.2 0c3 .2 5.2-1.6 5.4-4.6-3-.2-5.2 1.6-5.4 4.6zM11.4 16.6c-3 .2-5.2-1.6-5.4-4.6 3-.2 5.2 1.6 5.4 4.6zm1.2 0c3 .2 5.2-1.6 5.4-4.6-3-.2-5.2 1.6-5.4 4.6zM11.4 21.6c-3 .2-5.2-1.6-5.4-4.6 3-.2 5.2 1.6 5.4 4.6zm1.2 0c3 .2 5.2-1.6 5.4-4.6-3-.2-5.2 1.6-5.4 4.6z"/></symbol>
+    <symbol id="s-clefs" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 0.6a5.6 5.6 0 0 1 1.3 11.05V23h-2.6V11.65A5.6 5.6 0 0 1 12 .6zm0 2.7a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8zM13.3 15.4h4.6v2.3h-4.6zM13.3 19.4h3.4v2.3h-3.4z"/></symbol>
+    <symbol id="s-cloches" viewBox="0 0 24 24"><path d="M12 .8a2 2 0 0 1 2 2c3.9 1.4 5 4.8 5 9.4l2.2 3.4v1.7H2.8v-1.7L5 12.2c0-4.6 1.1-8 5-9.4a2 2 0 0 1 2-2zM12 18.6a2.3 2.3 0 1 1 0 4.6 2.3 2.3 0 0 1 0-4.6z"/></symbol>
+    <symbol id="s-chandelles" viewBox="0 0 24 24"><path d="M12 .4c3 3.4 3.4 5.9 0 8.6-3.4-2.7-3-5.2 0-8.6zM9.2 10.4h5.6V20H9.2zM6.4 20.6h11.2v2.8H6.4z"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M3 9.5h18V20H3zM3 9.5 5.2 4h13.6L21 9.5M10 13h4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M5 7h14M5 12h14M5 17h14"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<main id="app">
+  <header id="topbar" hidden>
+    <button id="btn-box" class="icon-btn" type="button"><svg aria-hidden="true"><use href="#i-box"/></svg><span class="sr-only" data-t="box.open"></span></button>
+    <div id="chips" aria-live="polite"></div>
+    <button id="btn-menu" class="icon-btn" type="button"><svg aria-hidden="true"><use href="#i-menu"/></svg><span class="sr-only" data-t="menu.open"></span></button>
+  </header>
+
+  <div id="captions" aria-hidden="true"></div>
+
+  <section id="table" hidden aria-label="La table">
+    <div id="mort-zone">
+      <div class="zone-label" id="mort-label"></div>
+      <div id="mort-hand" class="cards small"></div>
+    </div>
+    <div id="open-zone" hidden>
+      <div class="zone-label" id="open-label"></div>
+      <div id="open-hand" class="cards small"></div>
+    </div>
+    <div id="trick" aria-live="polite">
+      <div class="slot" data-seat="2"><span class="slot-name"></span></div>
+      <div class="slot" data-seat="1"><span class="slot-name"></span></div>
+      <div class="slot" data-seat="3"><span class="slot-name"></span></div>
+      <div class="slot" data-seat="4"><span class="slot-name"></span></div>
+      <div class="slot" data-seat="0"><span class="slot-name"></span></div>
+    </div>
+    <div id="bark" aria-hidden="true"></div>
+  </section>
+
+  <section id="bottom">
+    <div id="hint" aria-live="polite"></div>
+    <div id="choices" hidden></div>
+    <div id="dialogue" hidden>
+      <div id="speaker"></div>
+      <p id="line"></p>
+      <button id="next" type="button" class="next-btn"><span class="sr-only" data-t="continue"></span><span aria-hidden="true">▾</span></button>
+    </div>
+    <div id="hand" class="cards" hidden></div>
+  </section>
+
+  <div id="carton" hidden><p id="carton-text"></p><button id="carton-next" type="button" class="next-btn"><span class="sr-only" data-t="continue"></span><span aria-hidden="true">▾</span></button></div>
+
+  <div id="overlay" hidden></div>
+  <button id="audio-resume" hidden type="button" data-t="tap.resume.audio"></button>
+  <div id="log" class="sr-only" role="log" aria-live="polite"></div>
+</main>
+
+<noscript><p style="color:#e9dcc0;padding:2rem;font-family:serif">La Dernière Levée a besoin de JavaScript pour fonctionner.</p></noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

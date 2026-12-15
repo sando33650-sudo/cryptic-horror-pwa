@@ -344,6 +344,7 @@ async function playDonne(g, d, { ai, hooks = {}, info = {} }) {
       if (hooks.afterTrick) await hooks.afterTrick(res.winner, trickNo, res.donneDone, d);
     }
   }
+  await g.tableEvent({ type: 'end', taker: derTaker(d) });
   return derTaker(d);
 }
 
