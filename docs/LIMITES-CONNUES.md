@@ -84,7 +84,6 @@
   le dépôt (`docs/CONTINUITE.md`) et aucune écriture n'a été faite sur Drive.
 - Rien n'est fusionné dans `main`.
 - Le jeu est en ligne depuis le 20 décembre 2026 (accord explicite du commanditaire) : <https://sando33650-sudo.github.io/cryptic-horror-pwa/>.
-  L'adresse est publique ; elle n'est référencée nulle part. Le site publié n'a pas pu être ouvert depuis
-  l'environnement de développement (hôte non autorisé par le réseau de la session) : ce qui est vérifié, c'est
-  le succès de la construction et du déploiement côté GitHub, et le même contenu servi en local sous le même
-  chemin (chargement, service worker, 44 fichiers en cache, manifeste, rechargement et jeu hors connexion).
+  L'adresse est publique ; elle n'est référencée nulle part. Le site publié a été vérifié dans Chromium
+  (tablette émulée) : chargement, service worker, 44 fichiers en cache, manifeste, jeu hors connexion, une
+  veillée complète automatisée. Il n'a été ouvert sur **aucun appareil réel**.

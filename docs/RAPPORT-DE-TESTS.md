@@ -165,8 +165,23 @@ chemin que le site** (`/cryptic-horror-pwa/`), tablette émulée :
 | Hors connexion | Rechargement, lancement de la veillée, premières décisions, sauvegarde écrite |
 
 Côté GitHub : construction et déploiement **réussis** (état lu par l'interface de programmation).
-Le site lui-même, <https://sando33650-sudo.github.io/cryptic-horror-pwa/>, **n'a pas pu être ouvert depuis l'environnement de développement** (hôte non
-autorisé par le réseau de la session) : le premier chargement réel sera celui du commanditaire.
+
+Puis, une fois l'adresse autorisée par le commanditaire dans le réseau de la session, **le site publié
+lui-même**, <https://sando33650-sudo.github.io/cryptic-horror-pwa/>, a été vérifié dans Chromium (tablette émulée) :
+
+| Contrôle sur le site publié | Résultat |
+|---|---|
+| Réponses du serveur | Page, script, manifeste, icônes, captures : 200, avec les bons types (`text/html`, `application/javascript`, `application/manifest+json`, `image/png`, `image/jpeg`) ; HTTPS avec en-tête HSTS ; cache de 10 minutes ; pages d'essai absentes (404) |
+| Version servie | `1.1.0-f69c241162`, identique à la branche de travail |
+| Chargement | Écran-titre affiché en moins de 2 secondes ; contexte sécurisé ; service worker enregistré avec la bonne portée ; 44 fichiers en cache |
+| Manifeste | Départ et portée dans le sous-dossier ; affichage `standalone` avec plein écran en priorité ; 5 fichiers sur 5 présents |
+| Hors connexion | Réseau coupé, page rechargée, veillée lancée, sauvegarde écrite |
+| Veillée complète | Une veillée entière jouée par le joueur automatique sur le site publié : 315 répliques, 71 cartes, 19 choix, fin atteinte, sauvegarde close |
+| Requêtes | Aucune hors de l'adresse du jeu ; aucune réponse en erreur |
+
+Ce que cela ne remplace pas : l'ouverture sur la tablette elle-même (fenêtre d'installation, plein écran réel,
+fluidité), qui reste à faire par le commanditaire (§ 7). La redirection de `http://` vers `https://` n'a pas
+pu être contrôlée d'ici ; utiliser l'adresse en `https://`.
 
 ## 4. Mesure des niveaux sonores — 37 mesures, toutes dans les limites
 

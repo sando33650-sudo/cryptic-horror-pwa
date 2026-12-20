@@ -48,7 +48,8 @@
     dans six formats.
 12. **Mise en ligne** (20/12, sur accord explicite) : branche `gh-pages` contenant le seul dossier `app/`
     (sans les pages d'essai), publiée par GitHub Pages. Contenu vérifié en local sous le même chemin avant
-    la poussée ; construction et déploiement réussis côté GitHub.
+    la poussée ; construction et déploiement réussis côté GitHub ; puis site publié vérifié dans Chromium
+    (chargement, service worker, hors connexion, une veillée complète automatisée).
 
 ## Décisions prises (autonomie créative et technique)
 
@@ -119,7 +120,7 @@ Aucun. La version candidate 1.1.0 est complète, poussée sur `dev/cryptic-horro
 | Aucune séance de jeu humaine ; aucun essai avec VoiceOver | **Ouvert** |
 | Durée réelle d'environ une heure (estimation), inférieure à l'ambition « quelques heures » | **Assumé et signalé.** Allonger demanderait une écriture nouvelle |
 | Installation sur tablette ou téléphone impossible sans hébergement HTTPS | **Clos.** Jeu en ligne sur GitHub Pages depuis le 20/12/2026 |
-| Site publié non ouvert depuis l'environnement de développement (hôte non autorisé) | **Ouvert.** Déploiement réussi côté GitHub ; contenu vérifié en local sous le même chemin |
+| Site publié jamais ouvert sur un appareil réel | **Ouvert.** Vérifié dans Chromium (tablette émulée) : chargement, hors connexion, veillée complète automatisée |
 | Adresse publique : quiconque la connaît peut jouer (le dépôt est public lui aussi, documentation à révélations comprise) | **Signalé.** Retrait possible à tout moment (`docs/INSTALLATION.md`, § 7) |
 | Pas d'APK Android (outils inaccessibles : restriction réseau respectée ; hébergement requis) | **Signalé.** La PWA installée couvre le besoin |
 | Pas de dossier Drive officiel ; pas d'ordre signé | **Signalé** ; aucune écriture hors du dépôt autorisé |
@@ -139,4 +140,6 @@ Aucun. La version candidate 1.1.0 est complète, poussée sur `dev/cryptic-horro
   candidate 1.1.0 poussée. Drive revérifié : toujours aucun dossier officiel.
 - **20/12/2026 (suite)** — Accord explicite du créateur pour GitHub Pages. Configuration revérifiée. Branche
   `gh-pages` préparée (contenu de `app/` seul), vérifiée en local sous le chemin du site, poussée ; Pages
-  activé par GitHub, déploiement réussi. Jeu en ligne.
+  activé par GitHub, déploiement réussi. Jeu en ligne. L'hôte `sando33650-sudo.github.io` a été ajouté aux
+  hôtes autorisés de l'environnement « GAMING - Cryptic Horror PWA » (carte d'approbation acceptée par le
+  créateur) pour vérifier le site publié : vérification faite, tout passe.
