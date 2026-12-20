@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { join, relative, sep } from 'node:path';
 
 const root = fileURLToPath(new URL('../app/', import.meta.url));
-const SKIP = (rel) => rel === 'sw.js' || rel.startsWith('dev/') || rel.endsWith('.map') || rel.split('/').some((p) => p.startsWith('.'));
+// (les captures d'écran ne servent qu'à la fenêtre d'installation d'Android : inutile de les mettre en cache)
+const SKIP = (rel) => rel === 'sw.js' || rel.startsWith('dev/') || rel.startsWith('assets/screenshots/') || rel.endsWith('.map') || rel.split('/').some((p) => p.startsWith('.'));
 
 async function walk(dir, out = []) {
   for (const e of await readdir(dir, { withFileTypes: true })) {

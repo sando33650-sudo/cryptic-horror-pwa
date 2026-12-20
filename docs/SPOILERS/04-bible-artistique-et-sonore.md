@@ -1,13 +1,19 @@
 # ⚠️ SPOILERS — Bible artistique et sonore
 
 > Ne pas lire avant d'avoir terminé le jeu. Ce document dit ce que les images et les sons signifient.
-> Code faisant foi : `app/js/ui/stage.js`, `app/css/main.css`, `app/js/audio/engine.js`.
+> Code faisant foi : `app/js/ui/stage.js`, `app/js/ui/art/`, `app/css/main.css`, `app/js/audio/engine.js`.
+> Les § 1 à 7 et 12 décrivent l'image de la version 1.1.0 (refonte du 20 décembre 2026).
 
 ## 1. Parti pris
 
-**Une gravure qu'on éclaire à la chandelle.** Le décor est une linogravure : des masses noires, et la lumière
-« taillée » dedans à coups de gouge. Tout est dessiné par le programme, image par image ; il n'existe aucun
-fichier d'image hors des icônes. Ce choix sert trois choses :
+**La nuit à la chandelle.** La version 1.0.0 était une linogravure : des masses noires, la lumière taillée
+dedans. La version 1.1.0 garde ce point de départ — le noir d'abord, la lumière ensuite — mais passe de la
+gravure à la **peinture de clair-obscur** : on peint la salle comme elle est (bois, crépi, toile, terre
+battue, peau), puis on ne laisse voir que ce que les flammes touchent. Les références sont les veillées de
+Georges de La Tour (une flamme cachée par une main, des visages éclairés par en dessous), les intérieurs
+bretons des peintres de la fin du XIXᵉ siècle et l'imagerie populaire, dont il reste les hachures, discrètes,
+dans les ombres des visages. Tout est peint par le programme, image par image ; il n'existe aucun fichier
+d'image hors des icônes. Ce choix sert trois choses :
 
 1. **Le récit** : une salle où l'on ne voit que ce que cinq chandelles éclairent ; le reste est laissé au joueur.
 2. **Le sujet** : l'imagerie populaire bretonne (bois gravés, faïences, images de colportage), sans pastiche.
@@ -37,7 +43,9 @@ Quand il regarde quelque chose, le cadre s'y resserre lentement (jamais de coupe
 
 ## 3. Palette
 
-Huit teintes, pas une de plus.
+Huit teintes de sens, auxquelles la refonte ajoute des teintes de matière (chêne, crépi, lin, peau) qui ne
+signifient rien par elles-mêmes : c'est la lumière qui leur donne leur place. La flamme vaut (255, 196, 128) ;
+l'ambiance, là où aucune flamme ne porte, (12, 13, 21) — un noir à peine bleu, celui du dehors.
 
 | Nom | RVB | Emploi | Sens |
 |---|---|---|---|
@@ -56,6 +64,14 @@ l'écran d'après-jeu, le ciel est pâle, la fenêtre est éteinte et **la charr
 
 ## 4. Lumière
 
+- **La lumière est calculée à part** (une toile d'ambiance froide, une tache par flamme, multipliée sur la
+  matière) : ce qui n'est pas éclairé n'est pas assombri, il est *absent*. C'est la règle du jeu rendue
+  visible — ce qu'on sait tient dans le cercle des chandelles.
+- **Les ombres portées** des trois vivants montent sur le mur derrière eux, trop grandes, et tremblent avec
+  les flammes. Le joueur, lui, n'en a pas (voir plus bas).
+- **Le foyer** éclaire la gauche de la salle d'un rouge plus sourd ; la fenêtre et le miroir, de froid.
+- **Poussières et fumées** : quelques grains dans la lumière, un filet au-dessus de chaque mèche. Rien d'autre
+  ne bouge.
 - **Cinq chandelles**, une par joueur, le Mort compris. Leur hauteur est l'état du jeu : il n'y a pas d'autre
   compteur à l'écran. Les crans sont comptables à l'œil ; ils sont aussi dits en toutes lettres (accessibilité).
 - Chaque vivant est **éclairé d'en bas** par sa propre chandelle : clair au menton, sombre au front, les
@@ -70,8 +86,12 @@ l'écran d'après-jeu, le ciel est pâle, la fenêtre est éteinte et **la charr
 
 ## 5. Figures
 
-- **Marjan** : coiffe blanche de travail (un bonnet serré, deux brides), châle croisé, des rides taillées à
-  la gouge de chaque côté de la bouche et au front. Ses lèvres remuent quand elle prie.
+Les visages sont **modelés par la lumière d'en bas** : menton, lèvre, dessous du nez et pommettes clairs ;
+orbites, tempes et front dans l'ombre. Chacun a sa lampe (la chandelle devant lui). Les yeux ont une
+paupière, un iris, un éclat ; ils se baissent vers la table, clignent, suivent le regard dirigé.
+
+- **Marjan** : coiffe blanche de travail (un bonnet de lin serré, deux brides), châle croisé, une petite
+  croix, des rides de chaque côté de la bouche et au front. Ses lèvres remuent quand elle prie.
 - **Naïg** : coiffe de deuil (une cape noire, à peine un liseré), corsage noir ; elle regarde le joueur plus
   souvent que la règle ne le voudrait.
 - **Fañch** : cheveux en désordre, un duvet plutôt qu'une moustache, gilet à deux rangs de boutons ; il
@@ -87,8 +107,10 @@ l'écran d'après-jeu, le ciel est pâle, la fenêtre est éteinte et **la charr
 - Quatre couleurs inventées, liées au monde : **épis** (la moisson), **clefs** (la maison, la porte barrée),
   **cloches** (les heures, le glas), **chandelles** (le compte). Chaque couleur a une **forme** propre et un nom
   écrit : l'information ne passe jamais par la teinte seule.
-- Aucune figure dessinée : un rang (7, 8, 9, 10, V, D, R, A) et l'enseigne en grand. Des cartes de ferme,
-  lisibles à bout de bras sur un petit écran.
+- Aucun personnage dessiné : un rang (7, 8, 9, 10, V, D, R, A) en haut à gauche, l'enseigne en grand au
+  centre, la même en petit, retournée, en bas à droite. Valet, dame, roi et as portent un **cartouche** autour
+  de l'enseigne (losange, médaillon ovale, médaillon couronné, rayons) : on les distingue sans lire. Papier
+  vieilli, grain, filet gravé. Des cartes de ferme, lisibles à bout de bras sur un petit écran.
 - L'atout est signalé par un liseré, par une pastille « Atout : … » et dans le nom lu par les aides techniques
   (« roi de cloches, atout ») ; les cartes jouables sont relevées, les autres assombries et annoncées comme
   telles.
@@ -105,6 +127,9 @@ l'écran d'après-jeu, le ciel est pâle, la fenêtre est éteinte et **la charr
 - **Le tutoiement** est un événement d'interface : après onze heures, toute l'interface passe du « vous » au
   « tu » (boutons, indications, réglages de jeu).
 - **L'option rayée** : le mensonge reste affiché, barré de rouge. On ne cache pas ce qu'on ne peut pas dire.
+- Boîtes de dialogue, boutons et pastilles sont des **cartels** : fond brun sombre, double filet doré, quatre
+  clous aux angles. L'écran-titre est une affiche : le nom dans le ciel, la ferme au milieu, le menu au bas
+  du chemin (sur téléphone couché : le nom à gauche, le menu à droite).
 - Aucun élément ne mime le système (ni alerte, ni fenêtre, ni notification).
 
 ## 8. Principes sonores
@@ -161,5 +186,6 @@ Les seules « voix » sont des timbres : le fredon, le murmure, l'enfant, le chi
 
 ## 12. Icônes et identité
 
-L'icône de l'application : une chandelle à crans, seule, allumée, dans son halo, sur fond presque noir. Rien,
+L'icône de l'application : une chandelle à crans, seule, allumée, dans son halo, posée sur le bord d'une
+table, sur fond presque noir (version 1.1.0 : cire modelée, coulures, bougeoir, flamme à base bleue). Rien,
 dans l'icône ni dans le nom affiché sous elle (« La Dernière Levée »), ne dit de quel jeu il s'agit.

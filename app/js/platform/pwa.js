@@ -12,12 +12,18 @@ export const pwa = {
 
   init() {
     const nav = navigator;
-    this.standalone = (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches) || nav.standalone === true;
+    // installée : « standalone » sur iOS, « fullscreen » sur Android (voir display_override dans le manifeste)
+    const mode = (m) => typeof matchMedia === 'function' && matchMedia(`(display-mode: ${m})`).matches;
+    this.standalone = mode('standalone') || mode('fullscreen') || mode('minimal-ui') || nav.standalone === true;
     this.ios = /iPad|iPhone|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       this.deferred = e;
       this.canPrompt = true;
+    });
+    window.addEventListener('appinstalled', () => {
+      this.deferred = null;
+      this.canPrompt = false;
     });
     if (!('serviceWorker' in nav) || location.protocol === 'file:') return;
     nav.serviceWorker

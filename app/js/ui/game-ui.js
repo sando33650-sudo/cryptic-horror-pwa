@@ -9,6 +9,7 @@ import { t, html, typo, esc } from '../i18n.js';
 import { cardEl, cardName, cardNameThe, sortForDisplay, suitChip } from './cards.js';
 import { SUITS, suitOf } from '../core/cards.js';
 import { MORT } from '../core/rules.js';
+import { buzz } from '../platform/device.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -301,8 +302,10 @@ export class GameUi {
         this.stage.setLook(w, target);
       } else if (k === 'sfx') this.sfx(v);
       else if (k === 'light') {
-        if (v === 'gutter') this.stage.light('gutter');
-        else for (let n = 0; n < 5; n++) this.stage.flareAt(n);
+        if (v === 'gutter') {
+          this.stage.light('gutter');
+          buzz(this.set, [14, 70, 10]);
+        } else for (let n = 0; n < 5; n++) this.stage.flareAt(n);
       } else if (k === 'label') {
         const [w, st] = v.split(':');
         this.labels[w] = st;
@@ -521,6 +524,7 @@ export class GameUi {
       box.innerHTML = '';
     }
     this.sfx('knock');
+    buzz(this.set, 28);
     this.shake(e.dialogue);
     await this.sleep(650);
     return true;

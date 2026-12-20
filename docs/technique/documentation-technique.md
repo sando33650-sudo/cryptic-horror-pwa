@@ -7,7 +7,7 @@
 
 | Choix | Raison |
 |---|---|
-| JavaScript natif en modules ES, sans framework ni empaqueteur | Rien à compiler, rien à maintenir, tout tient dans 1,2 Mo ; le code servi est le code lu |
+| JavaScript natif en modules ES, sans framework ni empaqueteur | Rien à compiler, rien à maintenir, tout tient dans 1,5 Mo ; le code servi est le code lu |
 | Texte et commandes dans le DOM, image dans un canvas 2D | Texte net, agrandissable, lisible par les aides techniques ; cibles tactiles réelles (boutons) |
 | Décor dessiné et son synthétisé par le programme | Aucun fichier lourd, aucune licence tierce, chargement immédiat, hors-connexion trivial |
 | Aucun serveur, aucune requête externe | Vie privée, pérennité, coût nul |
@@ -15,7 +15,9 @@
 | Cœur du jeu séparé de l'interface | Le même cœur est joué par l'interface réelle et par un joueur automatique (tests, simulations) |
 
 L'étude préalable des contraintes de Safari et d'iOS (vingt décisions, sources à l'appui) est dans
-[`etude-pwa-ios.md`](etude-pwa-ios.md).
+[`etude-pwa-ios.md`](etude-pwa-ios.md). La même application sert Android (Chrome, Samsung Internet) : il n'y a
+ni seconde base de code, ni détection de marque pour le jeu lui-même ; seuls l'écran d'installation, le geste
+Retour et les vibrations tiennent compte de l'appareil (§ 7).
 
 ## 2. Modules
 
@@ -36,7 +38,13 @@ app/
     director.js         metteur en scène : battements, journal, reprise
     night.js            ⚠️ le déroulé de la nuit
   js/ui/
-    stage.js            la scène dessinée (canvas 2D)
+    stage.js            le moteur de la scène (canvas 2D) : caméra, quatre passes, cache, qualité automatique
+    art/kit.js          palette, mélanges, formes, hachures, taches de lumière
+    art/textures.js     matières fabriquées au démarrage (grain, crépi, bois, toile, terre battue)
+    art/layout.js       cadrages, places des convives et des chandelles
+    art/room.js         la salle : calques fixes et mobiles, lumières, émission
+    art/figures.js      les figures : bustes, visages, regards, mains, ombres portées
+    art/outside.js      la porte vue du dedans ; le chemin, de nuit et à l'aube
     game-ui.js          l'interface de jeu : réalise le contrat demandé par le metteur en scène
     screens.js          titre, avertissement, réglages, pause, boîte du jeu, à propos, après-jeu
     cards.js            cartes à l'écran (boutons + SVG)
@@ -44,8 +52,9 @@ app/
   js/platform/
     storage.js          réglages, sauvegarde, export / import
     pwa.js              service worker côté page, installation, mise à jour
+    device.js           particularités d'appareil : geste Retour (Android), vibrations
   js/locales/fr/        ⚠️ tous les textes
-  assets/fonts/         polices (OFL) ; assets/icons/ : icônes
+  assets/fonts/         polices (OFL) ; assets/icons/ : icônes ; assets/screenshots/ : captures du titre (manifeste)
 ```
 
 ## 3. Le metteur en scène et la sauvegarde
@@ -107,14 +116,43 @@ interrompt proprement le récit en cours ; la pause suspend les délais.
 
 ## 5. Image
 
-- Canvas 2D unique, plein écran, sous l'interface. Rendu à 30 images par seconde (5 si « réduire les effets »),
-  arrêté quand la page est masquée.
-- Définition plafonnée : densité de pixels ≤ 2 et budget de 2,8 millions de pixels (au-delà, la définition
-  baisse plutôt que de saturer la mémoire graphique des iPad).
-- Pas de `ctx.filter` (absent de Safari) ; le grain est un motif multiplié ; les polices sont attendues avant
-  le premier dessin.
-- Cadrages nommés ; pendant une donne, le cadrage garantit que les visages restent visibles sous la barre du
-  haut, quel que soit le format (portrait, paysage, téléphone, tablette).
+Canvas 2D unique, plein écran, sous l'interface. Aucune image n'est chargée : tout est peint par le code.
+Depuis la version 1.1.0, chaque image est composée en **quatre passes**, comme un tableau qu'on éclaire :
+
+| Passe | Ce qu'elle fait | Comment |
+|---|---|---|
+| 1. **Matière** | Le décor et les figures peints « en plein jour », avec leurs matières | Aplats, dégradés, textures procédurales posées en multiplication |
+| 2. **Lumière** | Ce que les flammes éclairent, et rien d'autre | Une petite toile à part (un tiers ou un quart de la définition) : fond d'ambiance froide, puis une tache additive par source ; le tout est **multiplié** sur la matière |
+| 3. **Émission** | Ce qui brille de soi-même : flammes, braises, halos, reflets, éclats des yeux, poussières | Dessiné après la lumière, en mode additif |
+| 4. **Tirage** | L'unité de l'image | Grain de papier multiplié, vignette, assombrissement du bas pendant les donnes, fondu au noir |
+
+Chaque lieu est une **scène** : un objet `{ back, mid, front, top, key, lights, glow }` (`art/room.js`,
+`art/outside.js`). `back` et `front` sont les calques fixes, `mid` et `top` ce qui bouge (figures, mains,
+flammes) ; `lights(st)` rend la liste des sources ; `glow(st, ctx)` dessine l'émission.
+
+- **Cache des calques fixes.** Quand la caméra est immobile depuis deux images, `back` et `front` sont gardés
+  dans deux toiles hors écran et simplement recopiés ; la clef du cache réunit la scène, le cadrage, la taille
+  et la qualité. La caméra s'arrête net en fin de course pour que ce cache serve.
+- **Qualité automatique** (`q` : 2, 1, 0). Le moteur suit le temps de dessin et l'écart réel entre deux images
+  (sur tablette, c'est souvent la puce graphique qui peine, et seul cet écart le montre). S'il ne suit pas
+  pendant plusieurs secondes, il descend d'un cran, une fois pour toutes : d'abord les hachures fines, puis
+  les poussières, la définition (densité ≤ 1,25 ; 1,4 million de pixels) et la cadence (20 images par
+  seconde). La lisibilité du jeu — cartes, texte, chandelles — n'en dépend pas : elle est dans le DOM.
+- **Cadence et définition** : 30 images par seconde (5 si « réduire les effets », 4 sous un écran plein),
+  arrêt quand la page est masquée ; densité de pixels ≤ 2 et budget de 2,8 millions de pixels.
+- **Cadrages nommés** (`art/layout.js`). Pendant une donne, le cadrage garantit que les visages restent
+  visibles sous la barre du haut. En paysage sur tablette (hauteur ≥ 560 points), un cadrage « partagé »
+  recule la caméra : la salle occupe le haut de l'écran, le jeu le bas.
+- **Compatibilité** : pas de `ctx.filter` (absent de Safari) ; seuls les modes de fusion `multiply` et
+  `lighter`, universels, sont nécessaires (un mode `saturation` sert à un seul moment, derrière un test de
+  présence) ; les polices sont attendues avant le premier dessin.
+- « Réduire les effets » fige les vacillements, les poussières et les fumées ; l'image reste complète.
+
+Les cartes, elles, sont dans le DOM (`ui/cards.js`, CSS et symboles SVG de `index.html`) : papier, cadre
+gravé, enseigne, cartouche pour les figures. L'information ne passe jamais par la couleur seule.
+
+Page d'essai : `app/dev/stage.html?cam=…` (hors du jeu installé) montre la scène seule ; paramètres `play`,
+`reduce`, `q`, et quelques états du décor.
 
 ## 6. Son
 
@@ -139,6 +177,8 @@ interrompt proprement le récit en cours ; la pause suspend les délais.
 
 - Manifeste : `display: standalone`, `start_url` et `scope` relatifs, `id` stable, icônes 192 / 512 /
   « maskable » ; `apple-touch-icon` 180 px opaque ; `viewport-fit=cover` et zones sûres (`env(safe-area-inset-*)`).
+  Pour Android : `display_override: ["fullscreen", "standalone"]` (plein écran là où il existe, sans effet
+  sur iOS) et deux `screenshots` de l'écran-titre pour la fenêtre d'installation (non mis en cache).
 - Service worker classique à adresse stable (`sw.js`) : à l'installation, mise en cache de la liste complète ;
   ensuite cache d'abord, réseau en secours, page d'accueil en dernier recours pour une navigation hors ligne.
 - Pas de `skipWaiting()` à l'installation : une nouvelle version attend la demande du joueur (écran-titre) ou
@@ -147,6 +187,22 @@ interrompt proprement le récit en cours ; la pause suspend les délais.
   échoue si elles ne sont plus à jour.
 - Le script du service worker est demandé sans cache HTTP (`updateViaCache: 'none'`) ; une nouvelle version est
   recherchée au retour sur la page, au plus toutes les trente minutes. Rien n'est appliqué sans le joueur.
+
+### Android : installation, Retour, vibrations (`platform/device.js`, `platform/pwa.js`)
+
+- **Installation** : si le navigateur émet `beforeinstallprompt`, l'écran « Installer sur l'appareil » propose
+  un bouton ; sinon il donne les étapes de Chrome ou de Samsung Internet (reconnu à son agent utilisateur,
+  pour ce texte seulement). Le mode installé est reconnu par `display-mode` (standalone, fullscreen ou
+  minimal-ui) ; `appinstalled` met l'écran à jour.
+- **Geste Retour** : une entrée d'historique « tampon » est posée au premier toucher (les navigateurs ignorent
+  celles créées sans geste) et reposée après chaque Retour. `popstate` appelle le jeu : à l'écran-titre, on
+  laisse partir ; sur un écran, on active son bouton de retour (`data-back`) ; en jeu, on ouvre la pause. Un
+  second Retour sans toucher intermédiaire quitte toujours. La touche Échap suit le même chemin.
+- **Vibrations** : `navigator.vibrate`, à deux moments seulement, quelques dizaines de millisecondes ; jamais
+  si le réglage est coupé, si « réduire les effets » est actif, si la page est cachée. Sans vibreur ou sur
+  iOS : rien.
+
+Rien de tout cela ne lit ni ne modifie quoi que ce soit hors de la page du jeu.
 
 ### Vie de la page
 
@@ -201,6 +257,8 @@ du dossier de langue.
 | `node tools/serve.mjs [port] [dossier]` | Serveur statique local |
 | `node tools/build-precache.mjs [--check]` | Écrit (ou vérifie) la liste de mise en cache dans `app/sw.js` |
 | `node tools/make-icons.mjs` | Redessine les icônes (demande Chromium) |
+| `node tools/make-screenshots.mjs` | Refait les deux captures de l'écran-titre du manifeste (demande Chromium) |
+| `node tools/captures.mjs <dossier> [format] [moments]` | ⚠️ Captures du jeu à treize moments, dans six formats (contrôle à l'œil) |
 | `node tools/sim-balance.mjs [N] [graine]` | ⚠️ Simulation d'équilibrage sur N veillées |
 | `npm test` | Tests unitaires |
 | `node tests/e2e/run.mjs [filtre]` | Essais de bout en bout dans Chromium |

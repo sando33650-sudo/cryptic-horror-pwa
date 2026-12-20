@@ -3,6 +3,9 @@
 import { SUITS, RANKS, suitOf, rankOf, isRedSuit, strength } from '../core/cards.js';
 import { t } from '../i18n.js';
 
+// Les figures et l'as portent un cartouche : losange du valet, médaillon de la dame, couronne du roi, rayons de l'as.
+const FIGURES = { V: 'valet', D: 'dame', R: 'roi', A: 'as' };
+
 export function cardName(c, trump) {
   const suit = SUITS[suitOf(c)];
   const rank = t('rank.' + RANKS[rankOf(c)]);
@@ -19,14 +22,18 @@ export function cardNameThe(c) {
 export function cardEl(c, { trump = null, tag = 'div' } = {}) {
   const el = document.createElement(tag);
   const suit = SUITS[suitOf(c)];
-  el.className = 'card ' + (isRedSuit(suitOf(c)) ? 'red' : 'black') + (trump === suitOf(c) ? ' trump' : '');
+  const rank = RANKS[rankOf(c)];
+  const fig = FIGURES[rank];
+  el.className = 'card ' + (isRedSuit(suitOf(c)) ? 'red' : 'black') + (trump === suitOf(c) ? ' trump' : '') + (fig ? ' fig' : '');
   el.dataset.card = String(c);
   if (tag === 'button') el.type = 'button';
   el.setAttribute('aria-label', cardName(c, trump));
   el.innerHTML =
-    `<span class="rk" aria-hidden="true">${RANKS[rankOf(c)]}</span>` +
+    `<span class="rk" aria-hidden="true">${rank}</span>` +
     `<svg class="st" aria-hidden="true"><use href="#s-${suit}"/></svg>` +
-    `<svg class="big" aria-hidden="true"><use href="#s-${suit}"/></svg>`;
+    (fig ? `<svg class="orn" viewBox="0 0 100 100" aria-hidden="true"><use href="#o-${fig}"/></svg>` : '') +
+    `<svg class="big" aria-hidden="true"><use href="#s-${suit}"/></svg>` +
+    `<svg class="st b" aria-hidden="true"><use href="#s-${suit}"/></svg>`;
   return el;
 }
 

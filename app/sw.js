@@ -6,7 +6,7 @@
 // pleine veillée. La partie est enregistrée ailleurs (localStorage / IndexedDB) et n'est pas concernée.
 
 /* PRECACHE:BEGIN (bloc écrit par tools/build-precache.mjs — ne pas modifier à la main) */
-const VERSION = '1.0.0-6e433dafe7';
+const VERSION = '1.1.0-f69c241162';
 const FILES = [
   './',
   'assets/fonts/IMFellEnglish-400.woff2',
@@ -38,8 +38,15 @@ const FILES = [
   'js/locales/fr/ui.js',
   'js/locales/fr/world.js',
   'js/main.js',
+  'js/platform/device.js',
   'js/platform/pwa.js',
   'js/platform/storage.js',
+  'js/ui/art/figures.js',
+  'js/ui/art/kit.js',
+  'js/ui/art/layout.js',
+  'js/ui/art/outside.js',
+  'js/ui/art/room.js',
+  'js/ui/art/textures.js',
   'js/ui/cards.js',
   'js/ui/game-ui.js',
   'js/ui/screens.js',

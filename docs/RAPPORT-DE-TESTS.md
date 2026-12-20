@@ -1,8 +1,11 @@
 # Rapport de tests
 
 > Sans révélations. Établi le 15 décembre 2026 pour la version candidate 1.0.0, **après** la passe de
-> corrections issue des deux revues indépendantes (§ 5). Tous les chiffres ci-dessous ont été relevés sur cette
-> version corrigée.
+> corrections issue des deux revues indépendantes (§ 5), puis **mis à jour le 20 décembre 2026 pour la version
+> candidate 1.1.0** (compatibilité Android — Galaxy Tab A9+ — et refonte de l'image). Les tests unitaires, les
+> essais de bout en bout et la mesure des niveaux sonores ont tous été relancés sur la version 1.1.0 ; les
+> simulations d'équilibrage (§ 2) et les revues (§ 5) datent de la version 1.0.0, dont les règles et le récit
+> sont inchangés.
 
 ## 0. Ce que ce rapport affirme, et ce qu'il n'affirme pas
 
@@ -10,10 +13,14 @@
 |---|---|---|
 | Tests unitaires automatisés (Node) | **Oui** | § 1 |
 | Simulations de veillées entières sans écran (joueur automatique) | **Oui** | § 2 |
-| Essais de bout en bout dans un vrai navigateur (**Chromium**), écran tactile et formats d'iPhone / d'iPad **émulés** | **Oui** | § 3 |
+| Essais de bout en bout dans un vrai navigateur (**Chromium**), écran tactile et formats d'iPhone, d'iPad et de **Galaxy Tab A9+** **émulés** | **Oui** | § 3 |
+| Geste Retour d'Android, écran d'installation Android, manifeste (dans Chromium, tablette émulée) | **Oui** | § 3 |
+| Examen à l'œil de captures d'écran de la nouvelle image, format par format | **Oui** | § 3 bis |
 | Mesure automatique des niveaux sonores (rendu hors ligne dans Chromium) | **Oui** | § 4 |
 | Essais sur **Safari / WebKit** | **Non** — moteur indisponible dans l'environnement | § 6 |
 | Essais sur **iPhone ou iPad réels** | **Non** — aucun appareil accessible | § 6 |
+| Essais sur une **Galaxy Tab A9+ réelle**, sur Android, sur **Samsung Internet** | **Non** — aucun appareil accessible | § 7 |
+| Mesure de fluidité sur un vrai processeur graphique | **Non** — Chromium sans carte graphique (rendu logiciel) | § 3 bis |
 | Écoute du son par une personne | **Non** | § 6 |
 | Lecteur d'écran réel (VoiceOver) | **Non** | § 6 |
 | Séance de jeu avec un joueur humain | **Non** | § 6 |
@@ -21,6 +28,12 @@
 L'émulation de Chromium reproduit la taille d'écran, la densité de pixels et les événements tactiles. Elle ne
 reproduit **pas** le moteur de Safari : politique audio d'iOS, cycle de vie des applications installées,
 stockage, zones sûres réelles, performances.
+
+Pour la **Galaxy Tab A9+**, la situation est plus favorable sans être équivalente à un essai réel : Chrome pour
+Android et Samsung Internet reposent sur le même moteur que Chromium. L'émulation ne reproduit toutefois ni le
+processeur ni la puce graphique de la tablette, ni le système (barres, gestes, mise en veille, vibreur), ni
+les particularités de Samsung Internet. Les dimensions retenues — 1280 × 800 points à une densité de 1,5, soit
+les 1920 × 1200 pixels de la dalle — sont une **hypothèse** tirée de la fiche technique, non une mesure.
 
 ## 1. Tests unitaires — 27 tests, 27 réussis
 
@@ -55,9 +68,10 @@ jamais à un moment clef) puis à vérifier le résultat. Constats généraux :
 
 Les chiffres détaillés nomment des éléments du récit : ils sont dans `docs/SPOILERS/05-rapport-experimentation-detaille.md`.
 
-## 3. Essais de bout en bout dans Chromium — 13 essais, 13 réussis
+## 3. Essais de bout en bout dans Chromium — 17 essais, 17 réussis
 
-Commande : `node tests/e2e/run.mjs` (environ 3 minutes ; lance son propre serveur local).
+Commande : `node tests/e2e/run.mjs` (environ 6 minutes ; lance son propre serveur local).
+`node tests/e2e/run.mjs Galaxy` ou `… Android` ne lance que les essais correspondants.
 
 Un joueur automatique lit l'écran (le DOM) et touche ce qu'un joueur toucherait : boutons, cartes, choix.
 
@@ -68,8 +82,12 @@ Un joueur automatique lit l'écran (le DOM) et touche ce qu'un joueur toucherait
 | Veillée complète — iPhone SE (375 × 667) | Idem |
 | Veillée complète — iPad portrait (820 × 1180) | Idem |
 | Veillée complète — iPad Pro paysage (1366 × 1024) | Idem |
+| Veillée complète — **Galaxy Tab A9+ paysage** (1280 × 800, densité 1,5) | Idem |
+| Veillée complète — **Galaxy Tab A9+ portrait** (800 × 1280) | Idem |
+| Veillée complète — **Galaxy Tab A9+ dans le navigateur**, barres visibles (1280 × 690) | Idem |
+| **Android (tablette émulée)** : geste Retour, installation, manifeste | L'écran d'installation donne les consignes de Chrome pour Android (et ne parle pas de Safari) ; Retour referme un écran ; en pleine donne, Retour ouvre la pause au lieu de quitter, un nouveau Retour la referme ; la touche Échap fait de même ; deux Retours de suite sans toucher l'écran quittent bien le jeu ; au retour, la partie est intacte ; le manifeste déclare le plein écran, une icône masquable, et tous ses fichiers existent |
 | Interruption et reprise | 6 rechargements de page en cours de partie : le titre propose « Reprendre », la sauvegarde est inchangée, la même décision attend, avec la même main, les mêmes cartes jouables ou les mêmes choix |
-| Hors connexion | Après un premier chargement, 37 fichiers en cache ; réseau coupé, la page se recharge, la partie se lance et se joue |
+| Hors connexion | Après un premier chargement, 44 fichiers en cache ; réseau coupé, la page se recharge, la partie se lance et se joue |
 | Aucune requête externe | Toutes les requêtes restent sur l'origine du jeu |
 | Export / import / effacement | Code exporté ; effacement avec double confirmation ; code invalide refusé sans rien modifier ; partie restaurée à l'identique |
 | Accessibilité | Très grand texte + contraste + effets réduits + sous-titres + confirmation des cartes, sur le plus petit écran : la partie se joue, rien ne déborde. La taille du texte est **mesurée** à l'écran pour les trois réglages : 18,7 → 22,0 → 25,8 px |
@@ -77,10 +95,10 @@ Un joueur automatique lit l'écran (le DOM) et touche ce qu'un joueur toucherait
 | Démarrage dégradé | Trois sauvegardes abîmées sont écartées et le titre s'affiche ; avec un stockage secondaire (IndexedDB) qui ne répond jamais, le titre s'affiche quand même (1,9 s) et la partie se joue ; l'écran « À propos » ne dit rien de trop avant la fin |
 | Effacement et copie de secours | La copie de secours restaure une partie dont le stockage principal a été purgé ; après un effacement volontaire, aucune des deux copies ne subsiste, même si la page est rechargée aussitôt |
 
-Pendant les cinq veillées complètes, la mise en page est contrôlée à intervalles réguliers (zone de choix,
+Pendant les huit veillées complètes, la mise en page est contrôlée à intervalles réguliers (zone de choix,
 main, indications, barre du haut compris) : aucun élément ne sort de l'écran, aucune cible tactile de moins de
 40 px, aucune carte de moins de 40 × 56 px. Lors de la dernière séquence, les indications portées par les
-cartes sont contrôlées une à une (présentes, dans l'écran, non rognées, non superposées). Les cinq parties
+cartes sont contrôlées une à une (présentes, dans l'écran, non rognées, non superposées). Les parties
 aboutissent à des fins différentes d'une exécution à l'autre.
 
 Des captures d'écran ont en outre été examinées à l'œil pour chaque format (titre, récit, table de jeu, choix,
@@ -102,6 +120,36 @@ réelle a été ajouté depuis.
 | Fredon inaudible (filtres trop étroits) | Moyenne | Timbre corrigé, niveau mesuré |
 | Indication ajoutée sur les cartes rognée par la carte elle-même (invisible) | Bloquante pour la fin du jeu | Débordement autorisé ; contrôle automatique de visibilité ajouté |
 | Deux essais supposaient à tort un état d'écran juste après la reprise | Défaut d'essai, pas du jeu | Essais réécrits : ils comparent désormais la décision en attente, pas un instantané |
+
+## 3 bis. Refonte de l'image (version 1.1.0) : ce qui a été contrôlé
+
+La scène est entièrement redessinée (voir `docs/technique/documentation-technique.md`, § 5). Les règles, le
+récit et le son n'ont pas été touchés ; les essais des § 1, 3 et 4 ont été relancés pour le confirmer.
+
+**Contrôle à l'œil.** L'outil `node tools/captures.mjs <dossier> [format] [moments]` joue une partie
+enregistrée jusqu'à treize moments choisis et en prend une capture dans six formats (Galaxy Tab A9+ paysage,
+portrait et navigateur ; iPhone portrait et paysage ; iPad portrait). Les captures ont été examinées une à une,
+avant et après refonte, ainsi que les états particuliers de la scène (effets réduits, qualité basse, variantes
+du décor) par la page d'essai `app/dev/stage.html`. ⚠️ Ces captures montrent le jeu : ne pas les produire
+avant d'avoir joué.
+
+| Défaut trouvé à l'œil pendant la refonte | Correction |
+|---|---|
+| Voile laiteux sur toute l'image (halos trop forts) | Halos réduits, grain allégé, flamme plus saturée |
+| Yeux baissés rendus comme des yeux blancs | Paupière dessinée ; regard baissé distinct du clignement |
+| Tablette en paysage : les cartes de la levée recouvraient les visages | Cadrage « partagé » : la salle en haut, le jeu en bas |
+| Une chandelle dépassait du bord de la table ; une main de cartes masquait une flamme | Positions corrigées |
+| Indice de rang retourné au bas des cartes : un 9 se lisait 6 | Indice retourné supprimé, enseigne seule |
+| Écran-titre : sur tablette, un titre long se repliait sur la maison ; sur téléphone couché, titre et menu recouvraient la scène | En-tête élargi ; mise en page en deux colonnes pour les téléphones couchés |
+| Plusieurs éléments du décor peu lisibles ou maladroits | Redessinés |
+
+**Fluidité.** Elle n'a pu être mesurée qu'en **rendu logiciel** (Chromium sans carte graphique), ce qui n'est
+pas représentatif d'une tablette : au format de la Galaxy Tab A9+ en paysage, le dessin d'une image coûte
+environ 7 ms sur la machine d'essai, et environ 40 ms avec un processeur bridé au quart (46 ms sans le cache
+des calques fixes). Sur un appareil réel, le canvas est dessiné par la puce graphique : ces chiffres ne disent
+donc **rien de sûr** sur la Galaxy Tab. Par précaution, le jeu surveille à la fois le temps de dessin et
+l'écart réel entre deux images, et baisse de lui-même la finesse (puis la définition et la cadence) s'il ne
+suit pas.
 
 ## 4. Mesure des niveaux sonores — 37 mesures, toutes dans les limites
 
@@ -179,3 +227,31 @@ Rien de ce qui suit n'a été vérifié. C'est la liste de contrôle recommandé
 - [ ] Une veillée entière : chauffe, batterie consommée, fluidité (notamment iPad Pro en haute définition).
 - [ ] VoiceOver : lecture des répliques, des cartes (« Roi de cloches, atout »), des choix ; ordre de parcours.
 - [ ] Réglage système « Réduire les animations » : pris en compte au premier lancement.
+
+## 7. À vérifier à la main sur la Galaxy Tab A9+ (Android)
+
+Rien de ce qui suit n'a été vérifié sur une tablette réelle.
+
+**Installation**
+- [ ] Chrome → ⋮ → « Ajouter à l'écran d'accueil » / « Installer l'application » : fenêtre d'installation (nom,
+      icône, deux captures de l'écran-titre), icône ronde ou carrée correcte sur l'écran d'accueil.
+- [ ] Même chose avec Samsung Internet.
+- [ ] Lancement depuis l'icône : plein écran, sans barre d'état ni barre de navigation ; pas d'écran blanc au
+      démarrage (fond sombre, icône).
+- [ ] Mode avion après un premier lancement : le jeu démarre et se joue.
+
+**Image et fluidité** (le point le plus incertain de cette version)
+- [ ] La salle, la table, les visages : fluides, sans saccade, en paysage et en portrait.
+- [ ] Si l'image paraît moins fine après quelques secondes, c'est la qualité automatique : le noter.
+- [ ] Rotation en pleine donne ; écran partagé (deux applications) ; fenêtre flottante.
+- [ ] En paysage, les visages restent visibles au-dessus des cartes pendant les donnes.
+- [ ] Chauffe et batterie sur une veillée entière.
+
+**Gestes et système**
+- [ ] Geste Retour (ou bouton) en pleine donne : la pause s'ouvre ; Retour encore : elle se referme.
+- [ ] Deux Retours de suite : le jeu se ferme ; à la réouverture, « Reprendre la veillée » ramène au même point.
+- [ ] Vibrations (si la tablette en est capable) : brèves, rares ; coupées par le réglage.
+- [ ] Verrouillage, changement d'application, notification, puis retour : le son reprend, le récit aussi.
+- [ ] L'écran ne se met pas en veille pendant la lecture.
+
+**Son, sauvegarde, confort** : mêmes points que pour iPhone et iPad (§ 6), TalkBack remplaçant VoiceOver.

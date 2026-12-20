@@ -1,6 +1,6 @@
 # Limites connues
 
-> Sans révélations. État : version candidate 1.0.0, après la passe de corrections des revues indépendantes.
+> Sans révélations. État : version candidate 1.1.0 (compatibilité Android, refonte de l'image), 20 décembre 2026.
 
 ## Ce qui n'a pas pu être vérifié
 
@@ -10,14 +10,20 @@
    priorité sur appareil : démarrage et reprise du son, retour d'arrière-plan, installation sur l'écran
    d'accueil, hors-connexion, zones sûres (encoche, barre d'accueil), rotation, fluidité, consommation.
    La liste de contrôle est dans `docs/RAPPORT-DE-TESTS.md`.
-2. **Le son n'a pas été écouté.** Il a été *mesuré* (niveaux, crêtes, absence de silence) mais aucune oreille
+2. **Aucun essai sur une Galaxy Tab A9+ réelle, ni sur Android, ni sur Samsung Internet.** La tablette est
+   émulée dans Chromium, qui partage son moteur avec Chrome pour Android : mise en page, toucher, geste Retour,
+   installation et hors-connexion y sont vérifiés. Ne le sont pas : la **fluidité de la nouvelle image sur la
+   puce graphique de la tablette** (c'est le point le plus incertain de la version 1.1.0), le plein écran réel,
+   le vibreur, la mise en veille, Samsung Internet. Les dimensions d'écran retenues (1280 × 800 points) sont
+   déduites de la fiche technique. Liste de contrôle : `docs/RAPPORT-DE-TESTS.md`, § 7.
+3. **Le son n'a pas été écouté.** Il a été *mesuré* (niveaux, crêtes, absence de silence) mais aucune oreille
    humaine n'a jugé son timbre ni son mixage. C'est la partie du jeu la plus susceptible de demander une
    retouche après une première écoute. Le jeu reste entièrement compréhensible sans le son.
-3. **Aucun essai avec un lecteur d'écran réel** (VoiceOver). Les rôles, noms et annonces sont en place, mais le
+4. **Aucun essai avec un lecteur d'écran réel** (VoiceOver, TalkBack). Les rôles, noms et annonces sont en place, mais le
    confort réel de lecture d'un récit long n'a pas été éprouvé.
-4. **Aucun joueur humain n'a fait une veillée entière.** Rythme, difficulté ressentie et durée viennent de
+5. **Aucun joueur humain n'a fait une veillée entière.** Rythme, difficulté ressentie et durée viennent de
    simulations et de relectures, pas d'observations de joueurs.
-5. **Le maintien de l'écran allumé** (pendant la lecture) et **la reprise après un appel ou un verrouillage**
+6. **Le maintien de l'écran allumé** (pendant la lecture) et **la reprise après un appel ou un verrouillage**
    reposent sur des fonctions du navigateur qui n'ont pu être essayées que dans Chromium.
 
 ## Limites de conception assumées
@@ -34,8 +40,13 @@
 - **Une seule langue** (français). L'architecture est prête pour d'autres langues ; aucune n'est traduite.
 - **Pas de synchronisation entre appareils** : la partie vit sur l'appareil. Le transport se fait par le code
   d'export. Sur iOS, Safari et l'application installée ont des stockages séparés.
-- **Image volontairement sobre** : décor et personnages sont dessinés par le programme, dans un style de gravure.
-  Pas d'animation de personnages au-delà des regards, de la lumière et de quelques gestes.
+- **Image peinte par le programme** : décor et personnages sont dessinés et éclairés par le code (aucune image
+  enregistrée, aucun modèle en trois dimensions). L'image est plus riche qu'en version 1.0.0 — matières,
+  lumière des chandelles, ombres portées, visages modelés — mais reste une image fixe qu'on éclaire : pas
+  d'animation de personnages au-delà des regards, des paupières, de la lumière et de quelques gestes. Le
+  jugement sur sa beauté appartient au joueur ; seul l'auteur l'a regardée.
+- **Pas d'application Android empaquetée (APK)** : le jeu s'installe depuis Chrome ou Samsung Internet. Un APK
+  demanderait un hébergement HTTPS (une publication) et des outils inaccessibles depuis l'environnement.
 - **Musique générative minimale** : bourdons, notes rares, une mélodie. Pas de composition enregistrée.
 
 ## Limites techniques
@@ -60,8 +71,12 @@
 - **Crochets d'essai** : deux variables globales servent aux essais automatiques ; elles n'ont aucun effet en
   jeu. Le dossier `app/dev/` (pages d'essai) n'est pas mis en cache et peut être retiré au déploiement.
 - **Mesures de performance non faites sur appareil** : le rendu est plafonné (30 images par seconde, 2,8 millions
-  de pixels) par précaution, sans mesure réelle d'autonomie.
-- **Icônes** en PNG non optimisés (environ 590 Ko au total, soit la moitié du poids du jeu).
+  de pixels) et s'allège de lui-même s'il prend du retard, par précaution, sans mesure réelle de fluidité ni
+  d'autonomie. Les seules mesures viennent d'un rendu logiciel, non représentatif (voir le rapport de tests).
+- **Geste Retour** : il est retenu par une entrée d'historique que le navigateur n'accepte qu'après un premier
+  toucher. Un Retour fait avant d'avoir touché l'écran quitte donc le jeu normalement.
+- **Vibrations** : absentes sur iPhone et iPad (Safari ne les propose pas) et sur les tablettes sans vibreur.
+- **Icônes** en PNG non optimisés (environ 760 Ko au total, soit la moitié du poids du jeu, 1,5 Mo).
 
 ## Organisation
 

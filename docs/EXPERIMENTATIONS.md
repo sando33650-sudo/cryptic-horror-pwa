@@ -89,9 +89,23 @@ cohérent avec son caractère mais signifie que peu de joueurs verront ce qui en
 | Sauvegarde par journal : interrompre n'importe où, reprendre exactement | Validée par 33 scénarios d'interruption automatisés, puis par 6 rechargements en navigateur |
 | Indications portées par les cartes lors de la dernière séquence (ajout demandé par la critique) | Première version invisible à l'écran alors que les essais automatiques passaient ; trouvée par capture d'écran, corrigée, puis couverte par un contrôle de visibilité réelle |
 
+## 4 bis. Refonte de l'image et adaptation Android (version 1.1.0)
+
+| Essai | Résultat |
+|---|---|
+| Rendu « en une passe » de la version 1.0.0 (masses noires, lumière en hachures) confronté à des captures sur tablette de 11 pouces | Lisible mais pauvre à cette taille : aplats vides, visages sommaires. Décision : repeindre |
+| Rendu en quatre passes (matière, lumière, émission, tirage), la lumière calculée à part puis multipliée | Retenu. Première version trop laiteuse (halos), corrigée par captures comparées |
+| Cache des calques fixes en toiles hors écran | Gain de 15 à 20 % seulement en rendu logiciel ; conservé (le gain attendu est plus net avec une puce graphique, sans avoir pu le mesurer) |
+| Qualité automatique à trois crans, fondée sur le temps de dessin puis aussi sur l'écart entre images | Vérifiée en bridant le processeur de Chromium ; jamais déclenchée sur une vraie tablette, faute d'appareil |
+| Cadrage « partagé » pour tablette en paysage | Retenu après captures : les visages restent au-dessus des cartes |
+| Indice de rang retourné au bas des cartes (comme sur des cartes réelles) | Abandonné : un 9 retourné se lit 6 |
+| Geste Retour d'Android retenu par une entrée d'historique | Retenu, avec une règle : un second Retour quitte toujours. Vérifié dans Chromium (tablette émulée) |
+| Application Android empaquetée (APK) | Non tentée : demande un hébergement HTTPS et des outils inaccessibles depuis l'environnement |
+
 ## 5. Ce qui n'a pas été expérimenté
 
 - Aucun essai avec des joueurs humains : la clarté des règles, le rythme, la peur et l'émotion ne sont étayés
   que par la recherche, les simulations et deux relectures critiques indépendantes. Un protocole de test avec
   joueurs est proposé dans `docs/recherche/02-recherche-scientifique.md` (dernière partie).
-- Aucune écoute du son, aucun essai sur iPhone, iPad ou Safari : voir `docs/RAPPORT-DE-TESTS.md`.
+- Aucune écoute du son, aucun essai sur iPhone, iPad, Safari, ni sur une tablette Android réelle : voir
+  `docs/RAPPORT-DE-TESTS.md`.

@@ -1,5 +1,7 @@
-// Essais de bout en bout dans Chromium (émulation tactile, tailles d'iPhone et d'iPad).
+// Essais de bout en bout dans Chromium (émulation tactile, tailles d'iPhone, d'iPad et de Galaxy Tab A9+).
 // ⚠️ Ce ne sont PAS des essais sur de vrais appareils ni sur le moteur de Safari (WebKit).
+// La Galaxy Tab A9+ (SM-X210) est émulée : même moteur que Chrome pour Android, mais ni son processeur
+// graphique, ni Samsung Internet, ni le système Android.
 // Usage : node tests/e2e/run.mjs [filtre]     — lance son propre serveur local.
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -11,12 +13,19 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const filter = process.argv[2] || '';
 const { chromium } = loadPlaywright();
 
+const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; SM-X210) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 const DEVICES = {
   'iPhone portrait (390×844)': { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
   'iPhone paysage (844×390)': { viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true },
   'iPhone SE (375×667)': { viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
   'iPad portrait (820×1180)': { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
   'iPad Pro paysage (1366×1024)': { viewport: { width: 1366, height: 1024 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true },
+  // Galaxy Tab A9+ : 1920×1200 pixels, soit 1280×800 points CSS (hypothèse : rapport de pixels de 1,5).
+  'Galaxy Tab A9+ paysage (1280×800)': { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, userAgent: ANDROID_UA },
+  'Galaxy Tab A9+ portrait (800×1280)': { viewport: { width: 800, height: 1280 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, userAgent: ANDROID_UA },
+  // la même tablette dans le navigateur, barres visibles (hauteur utile réduite)
+  'Galaxy Tab A9+ navigateur (1280×690)': { viewport: { width: 1280, height: 690 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, userAgent: ANDROID_UA },
 };
 
 const server = spawn(process.execPath, ['tools/serve.mjs', String(PORT), 'app'], { cwd: root, stdio: 'ignore' });
@@ -54,6 +63,25 @@ async function test(name, fn) {
   console.log(results[results.length - 1]);
 }
 const assert = (c, m) => { if (!c) throw new Error(m); };
+
+/** Une sauvegarde prise en cours de veillée (au début d'une étape donnée), jouée sans écran. */
+async function headlessSaveAt(beat, nth = 2) {
+  const [{ default: fr }, { Director }, { headlessUi, strategy }] = await Promise.all([
+    import('../../app/js/locales/fr/index.js'),
+    import('../../app/js/core/director.js'),
+    import('../helpers/headless.mjs'),
+  ]);
+  let found = null;
+  let n = 0;
+  const g = new Director({
+    ui: headlessUi({ seed: 22, policy: strategy({ mode: 'random' }) }),
+    text: fr,
+    store: { write(sv) { if (!found && sv.beat === beat && ++n >= nth) found = JSON.parse(JSON.stringify(sv)); } },
+    seed: 3,
+  });
+  await g.run();
+  return found;
+}
 
 /** Une veillée jouée sans écran par le moteur du jeu, pour disposer d'une sauvegarde achevée. */
 async function headlessNight() {
@@ -428,6 +456,82 @@ await test('effacement : la copie de secours ne ressuscite pas la veillée', asy
   await ctx.close();
   assert(!errors.length, errors.slice(0, 3).join(' | '));
   return 'copie écrite, restauration après purge, effacement définitif des deux copies';
+});
+
+// ── Android : geste Retour, écran d'installation, manifeste ──
+await test('Android (émulé) : geste Retour, consignes d’installation, manifeste', async () => {
+  const save = await headlessSaveAt('donne.play');
+  assert(save, 'pas de sauvegarde en cours de donne');
+  const ctx = await browser.newContext({ ...DEVICES['Galaxy Tab A9+ paysage (1280×800)'], serviceWorkers: 'block', locale: 'fr-FR' });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push('erreur : ' + e.message));
+  await page.addInitScript(() => { window.__ldlTimeScale = 8; });
+  await page.addInitScript(([sv, st]) => {
+    try {
+      if (!localStorage.getItem('ldl.settings.v1')) localStorage.setItem('ldl.settings.v1', JSON.stringify(st));
+      if (!localStorage.getItem('ldl.save.v1')) localStorage.setItem('ldl.save.v1', JSON.stringify(sv));
+    } catch {
+      /* page vide (hors du jeu) : pas de stockage */
+    }
+  }, [save, FAST_SETTINGS]);
+  await page.goto(URL_);
+  await page.waitForSelector('#overlay .btn');
+  // l'écran d'installation donne les consignes de Chrome pour Android
+  await page.locator('#overlay .btn', { hasText: 'Installer sur l’appareil' }).click();
+  await page.waitForTimeout(150);
+  const install = await page.locator('#overlay').innerText();
+  assert(/Dans Chrome/.test(install) && /écran d’accueil/.test(install), 'consignes d’installation Android absentes');
+  assert(!/Safari/.test(install), 'l’écran d’installation parle de Safari sur Android');
+  // Retour referme l'écran d'installation (le toucher précédent a armé le geste)
+  await page.goBack();
+  await page.waitForTimeout(200);
+  let sc = await readScreen(page);
+  assert(sc.overlayButtons.includes('Reprendre la veillée'), 'Retour n’a pas ramené à l’écran-titre');
+  // en jeu : Retour ouvre la pause au lieu de quitter
+  await page.locator('#overlay .btn', { hasText: 'Reprendre la veillée' }).click();
+  await runBot(page, { seed: 4, maxSteps: 3000, title: 'stop', until: (s) => s.handActive });
+  await page.touchscreen.tap(640, 300);
+  await page.goBack();
+  await page.waitForTimeout(250);
+  sc = await readScreen(page);
+  assert(sc.overlayButtons.includes('Revenir à la table'), 'Retour n’a pas ouvert la pause');
+  assert(page.url().startsWith(URL_), 'Retour a quitté le jeu');
+  // un toucher, puis Retour : la pause se referme, la donne reprend
+  await page.touchscreen.tap(640, 40);
+  await page.goBack();
+  await page.waitForTimeout(250);
+  sc = await readScreen(page);
+  assert(!sc.overlayButtons.length && sc.handActive, 'Retour n’a pas refermé la pause');
+  // la touche Échap fait de même (tablette avec clavier)
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  sc = await readScreen(page);
+  assert(sc.overlayButtons.includes('Revenir à la table'), 'Échap n’a pas ouvert la pause');
+  await page.locator('#overlay .btn', { hasText: 'Revenir à la table' }).click();
+  // deux Retours de suite, sans toucher l'écran : le second quitte (le joueur n'est jamais retenu)
+  await page.touchscreen.tap(640, 300);
+  await page.goBack();
+  await page.waitForTimeout(200);
+  await page.goBack().catch(() => null);
+  await page.waitForTimeout(200);
+  assert(!page.url().startsWith(URL_), 'un second Retour immédiat ne quitte pas le jeu');
+  // la partie est intacte au retour
+  await page.goto(URL_);
+  await page.waitForSelector('#overlay .btn');
+  sc = await readScreen(page);
+  assert(sc.overlayButtons.includes('Reprendre la veillée'), 'la partie n’a pas survécu à la sortie par Retour');
+  // manifeste : plein écran sur Android, icône masquable, captures pour la fenêtre d'installation
+  const man = await page.evaluate(async () => (await fetch('manifest.webmanifest')).json());
+  assert(man.display === 'standalone' && man.display_override.includes('fullscreen'), 'modes d’affichage du manifeste');
+  assert(man.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512'), 'icône masquable absente');
+  for (const f of [...man.icons, ...(man.screenshots || [])]) {
+    const ok = await page.evaluate(async (src) => (await fetch(src)).ok, f.src);
+    assert(ok, 'fichier du manifeste introuvable : ' + f.src);
+  }
+  await ctx.close();
+  assert(!errors.length, errors.slice(0, 3).join(' | '));
+  return `Retour : écran refermé, pause ouverte puis refermée, second Retour = sortie, partie intacte ; manifeste (${man.icons.length} icônes, ${(man.screenshots || []).length} captures)`;
 });
 
 await browser.close();

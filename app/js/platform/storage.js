@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS = {
   textSpeed: 0,
   pace: 0,
   reduceFx: false,
+  haptics: true,
   contrast: false,
   confirmCard: false,
   warned: false,

@@ -3,6 +3,7 @@
 import { setLocale, t, applyStatic } from './i18n.js';
 import { storage } from './platform/storage.js';
 import { pwa } from './platform/pwa.js';
+import { trapBack } from './platform/device.js';
 import { Stage } from './ui/stage.js';
 import { GameUi } from './ui/game-ui.js';
 import { Screens } from './ui/screens.js';
@@ -11,7 +12,7 @@ import { freshSeed } from './core/rng.js';
 import { epilogueKeys } from './core/night.js';
 import { AudioEngine } from './audio/engine.js';
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 const $ = (id) => document.getElementById(id);
 const text = setLocale('fr');
@@ -225,6 +226,23 @@ async function openBox() {
 
 $('btn-menu').addEventListener('click', openPause);
 $('btn-box').addEventListener('click', openBox);
+
+/** Retour (geste ou bouton d'Android, touche Échap) : refermer l'écran ouvert, sinon ouvrir la pause. */
+function goBack() {
+  const ov = $('overlay');
+  if (!ov.hidden) {
+    if (ov.querySelector('.title-screen')) return false; // sur l'écran-titre, Retour quitte l'application
+    const b = ov.querySelector('[data-back]');
+    if (b) b.click();
+    return true;
+  }
+  if (app.ui && !app.ui.paused && !$('topbar').hidden) openPause();
+  return !!app.ui;
+}
+trapBack(goBack);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !e.defaultPrevented) goBack();
+});
 
 // ───────────── vie de la page ─────────────
 

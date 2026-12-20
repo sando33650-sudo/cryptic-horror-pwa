@@ -4,6 +4,7 @@
 import { t, html, typo, esc } from '../i18n.js';
 import { storage, exportCode, importCode } from '../platform/storage.js';
 import { QUESTIONS, NOTCHES } from '../core/night.js';
+import { device } from '../platform/device.js';
 
 // Ce qui se trouve sous un écran plein (rendu inerte tant que l'écran est ouvert).
 const UNDER = ['topbar', 'table', 'bottom', 'carton'];
@@ -77,6 +78,8 @@ export class Screens {
     const b = el('button', 'btn' + (cls ? ' ' + cls : ''));
     b.type = 'button';
     b.innerHTML = raw ? key : html(t(key));
+    // le geste « Retour » d'Android et la touche Échap activent ce bouton-là
+    if (key === 'back' || key === 'cancel' || key === 'close' || key === 'pause.resume') b.dataset.back = '1';
     b.addEventListener('click', onClick);
     root.appendChild(b);
     return b;
@@ -118,28 +121,32 @@ export class Screens {
       const now = new Date();
       const tonight = now.getMonth() === 11 && now.getDate() === 31;
       const a = await this.show((root, res) => {
-        root.appendChild(el('div', 'spacer'));
+        const head = el('div', 'title-head');
+        const menu = el('div', 'title-menu');
+        const links = el('div', 'title-links');
+        root.append(head, el('div', 'spacer'), menu);
         if (done) {
-          root.appendChild(el('h1', '', html(t('after.title'))));
+          head.appendChild(el('h1', '', html(t('after.title'))));
+          head.appendChild(el('div', 'title-rule'));
           const ep = this.text.epitaphs[save.outcome];
-          if (ep) this.para(root, ep, 'epitaph');
-          root.appendChild(el('div', '', '&nbsp;'));
-          if (coda) this.btn(root, 'after.coda', 'primary', () => res('coda'));
-          this.btn(root, 'after.reread', coda ? '' : 'primary', () => res('reread'));
-          this.btn(root, 'after.epilogue', '', () => res('epilogue'));
-          this.btn(root, 'after.breton', 'quiet', () => res('breton'));
+          if (ep) this.para(head, ep, 'epitaph');
+          if (coda) this.btn(menu, 'after.coda', 'primary', () => res('coda'));
+          this.btn(menu, 'after.reread', coda ? '' : 'primary', () => res('reread'));
+          this.btn(menu, 'after.epilogue', '', () => res('epilogue'));
+          this.btn(links, 'after.breton', 'quiet', () => res('breton'));
         } else {
-          root.appendChild(el('h1', '', html(t('app.title'))));
-          this.para(root, t('app.subtitle'), 'sub');
-          if (tonight) this.para(root, t('title.tonight'), 'sub');
-          root.appendChild(el('div', '', '&nbsp;'));
-          if (save) this.btn(root, 'title.resume', 'primary', () => res('resume'));
-          else this.btn(root, 'title.start', 'primary', () => res('start'));
+          head.appendChild(el('h1', '', html(t('app.title'))));
+          head.appendChild(el('div', 'title-rule'));
+          this.para(head, t('app.subtitle'), 'sub');
+          if (tonight) this.para(head, t('title.tonight'), 'sub');
+          if (save) this.btn(menu, 'title.resume', 'primary', () => res('resume'));
+          else this.btn(menu, 'title.start', 'primary', () => res('start'));
         }
-        this.btn(root, 'title.settings', 'quiet', () => res('settings'));
-        if (!this.app.pwa.standalone) this.btn(root, 'title.install', 'quiet', () => res('install'));
-        this.btn(root, 'title.about', 'quiet', () => res('about'));
-        this.para(root, done ? t('after.thanks') : t('title.headphones'), 'small center');
+        this.btn(links, 'title.settings', 'quiet', () => res('settings'));
+        if (!this.app.pwa.standalone) this.btn(links, 'title.install', 'quiet', () => res('install'));
+        this.btn(links, 'title.about', 'quiet', () => res('about'));
+        menu.appendChild(links);
+        this.para(menu, done ? t('after.thanks') : t('title.headphones'), 'small center');
       }, true);
       if (a === 'settings') {
         const r = await this.settings({ inGame: false });
@@ -278,6 +285,7 @@ export class Screens {
         this.toggle(root, 'set.confirmCard', 'confirmCard');
         root.appendChild(el('h3', '', html(t('set.visual'))));
         this.toggle(root, 'set.reduceFx', 'reduceFx');
+        if (device.canVibrate) this.toggle(root, 'set.haptics', 'haptics');
         this.toggle(root, 'set.contrast', 'contrast');
         root.appendChild(el('h3', '', html(t('set.save'))));
         const st = this.para(root, t(!storage.available() ? 'set.storage.none' : persisted ? 'set.storage.persisted' : 'set.storage.volatile'), 'small');
@@ -489,10 +497,15 @@ export class Screens {
         const ol = el('ol');
         for (const s of t('install.ios')) ol.appendChild(el('li', '', html(s)));
         root.appendChild(ol);
-      } else if (p.canPrompt) {
-        this.btn(root, 'title.install', 'primary', () => p.prompt());
-      } else this.para(root, t('install.other'));
-      this.para(root, t('install.note'), 'small');
+      } else {
+        if (p.canPrompt) this.btn(root, 'title.install', 'primary', () => p.prompt());
+        if (device.android) {
+          const ol = el('ol');
+          for (const s of t(device.samsung ? 'install.samsung' : 'install.android')) ol.appendChild(el('li', '', html(s)));
+          root.appendChild(ol);
+        } else if (!p.canPrompt) this.para(root, t('install.other'));
+      }
+      this.para(root, t(p.ios ? 'install.note' : device.android ? 'install.note.android' : 'install.note.other'), 'small');
       if (p.offlineReady) this.para(root, t('offline.ready'), 'small');
       this.btn(root, 'back', 'primary', () => done());
     });
