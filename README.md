@@ -81,5 +81,10 @@ de contrôle manuelles :
 
 ## État
 
-Version candidate 1.1.0 (compatibilité Android, refonte de l'image) sur la branche `dev/cryptic-horror`. Rien n'est fusionné dans `main`, rien n'est publié
-ni mis en production : ces décisions appartiennent au commanditaire.
+Version candidate 1.1.0 (compatibilité Android, refonte de l'image) sur la branche `dev/cryptic-horror`.
+
+**En ligne depuis le 20 décembre 2026**, avec l'accord du commanditaire, pour l'installer sur tablette et
+téléphone : <https://sando33650-sudo.github.io/cryptic-horror-pwa/> (GitHub Pages, branche `gh-pages`, qui ne contient que le dossier `app/`).
+
+Rien n'est fusionné dans `main`. Toute nouvelle mise en ligne reste une décision du commanditaire
+(voir [`docs/INSTALLATION.md`](docs/INSTALLATION.md), § 7).

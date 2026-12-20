@@ -46,7 +46,7 @@
   d'animation de personnages au-delà des regards, des paupières, de la lumière et de quelques gestes. Le
   jugement sur sa beauté appartient au joueur ; seul l'auteur l'a regardée.
 - **Pas d'application Android empaquetée (APK)** : le jeu s'installe depuis Chrome ou Samsung Internet. Un APK
-  demanderait un hébergement HTTPS (une publication) et des outils inaccessibles depuis l'environnement.
+  demanderait des outils Android inaccessibles depuis l'environnement.
 - **Musique générative minimale** : bourdons, notes rares, une mélodie. Pas de composition enregistrée.
 
 ## Limites techniques
@@ -82,4 +82,9 @@
 
 - Aucun dossier Google Drive officiel n'a été identifié pour ce projet : le résumé de continuité est tenu dans
   le dépôt (`docs/CONTINUITE.md`) et aucune écriture n'a été faite sur Drive.
-- Rien n'est fusionné dans `main`, publié ni mis en production.
+- Rien n'est fusionné dans `main`.
+- Le jeu est en ligne depuis le 20 décembre 2026 (accord explicite du commanditaire) : <https://sando33650-sudo.github.io/cryptic-horror-pwa/>.
+  L'adresse est publique ; elle n'est référencée nulle part. Le site publié n'a pas pu être ouvert depuis
+  l'environnement de développement (hôte non autorisé par le réseau de la session) : ce qui est vérifié, c'est
+  le succès de la construction et du déploiement côté GitHub, et le même contenu servi en local sous le même
+  chemin (chargement, service worker, 44 fichiers en cache, manifeste, rechargement et jeu hors connexion).

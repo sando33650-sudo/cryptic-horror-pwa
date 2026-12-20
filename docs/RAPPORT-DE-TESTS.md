@@ -151,6 +151,23 @@ donc **rien de sûr** sur la Galaxy Tab. Par précaution, le jeu surveille à la
 l'écart réel entre deux images, et baisse de lui-même la finesse (puis la définition et la cadence) s'il ne
 suit pas.
 
+## 3 ter. Mise en ligne (20 décembre 2026)
+
+Le contenu publié (`app/` sans les pages d'essai) a été exporté tel quel et servi en local **sous le même
+chemin que le site** (`/cryptic-horror-pwa/`), tablette émulée :
+
+| Contrôle | Résultat |
+|---|---|
+| Chargement de l'écran-titre | Oui ; aucune réponse en erreur, aucune requête hors du chemin du jeu |
+| Service worker | Enregistré avec la bonne portée (`…/cryptic-horror-pwa/`) ; 44 fichiers en cache |
+| Manifeste | Adresse de départ et portée résolues dans le sous-dossier ; icônes et captures présentes (5 sur 5) |
+| Pages d'essai (`dev/`) | Absentes du contenu publié (404) |
+| Hors connexion | Rechargement, lancement de la veillée, premières décisions, sauvegarde écrite |
+
+Côté GitHub : construction et déploiement **réussis** (état lu par l'interface de programmation).
+Le site lui-même, <https://sando33650-sudo.github.io/cryptic-horror-pwa/>, **n'a pas pu être ouvert depuis l'environnement de développement** (hôte non
+autorisé par le réseau de la session) : le premier chargement réel sera celui du commanditaire.
+
 ## 4. Mesure des niveaux sonores — 37 mesures, toutes dans les limites
 
 Commande : `node tests/e2e/audio-levels.mjs` (serveur local lancé).

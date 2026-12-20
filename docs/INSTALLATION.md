@@ -20,12 +20,15 @@ complète) que sur une adresse **HTTPS**. Il faut donc déposer le contenu de `a
 fichiers statiques en HTTPS. (Pour un simple essai sur tablette Android sans mise en ligne : § 4.)
 N'importe lequel convient ; le jeu n'emploie que des chemins relatifs et peut vivre dans un sous-dossier.
 
-> ⚠️ **Aucune mise en ligne n'a été faite.** Publier le jeu, même à une adresse privée, est une décision du
-> commanditaire. Les options ci-dessous sont décrites, non exécutées.
+> **Le jeu est en ligne depuis le 20 décembre 2026**, avec l'accord explicite du commanditaire :
+> **<https://sando33650-sudo.github.io/cryptic-horror-pwa/>** (GitHub Pages). C'est l'adresse à ouvrir sur la tablette, le téléphone ou l'iPad pour installer
+> le jeu (§ 3 et § 4). L'adresse est publique : quiconque la connaît peut jouer. Publier une nouvelle version,
+> ou retirer le jeu, reste une décision du commanditaire (§ 7). Les autres options ci-dessous sont décrites,
+> non exécutées.
 
 | Option | Ce qu'il faut | Remarques |
 |---|---|---|
-| GitHub Pages | Activer Pages sur le dépôt et publier le dossier `app/` | Le plus simple ; l'adresse est publique (pour un dépôt privé, selon l'offre GitHub) |
+| **GitHub Pages (retenu)** | Une branche `gh-pages` qui ne contient que `app/` ; Pages publie cette branche | Le plus simple ; l'adresse est publique (le dépôt l'est aussi) |
 | Autre hébergeur statique (Cloudflare Pages, Netlify, serveur personnel…) | Déposer `app/` tel quel | Servir `sw.js` et `index.html` sans cache long (voir § 6) |
 | Réseau local, sans HTTPS | `node tools/serve.mjs 8080 app` sur un ordinateur, puis `http://<adresse-de-l-ordinateur>:8080/` dans le navigateur de l'appareil | Le jeu se joue, mais **sans** hors-connexion ni installation complète (pas de service worker hors HTTPS) |
 
@@ -106,9 +109,10 @@ Deux moyens, qui ne publient rien :
 ### Pourquoi pas un fichier APK ?
 
 Une application Android empaquetée (« Trusted Web Activity ») n'a pas été produite : elle doit pointer vers une
-adresse HTTPS où le jeu est hébergé — donc vers une publication, qui n'a pas été décidée — et les outils de
-construction Android ne sont pas accessibles depuis l'environnement de développement (restriction réseau,
-respectée). L'application installée depuis Chrome offre déjà l'icône, le plein écran et le hors-connexion.
+adresse HTTPS où le jeu est hébergé, et les outils de construction Android ne sont pas accessibles depuis
+l'environnement de développement (restriction réseau, respectée). L'application installée depuis Chrome
+offre déjà l'icône, le plein écran et le hors-connexion. Maintenant que le jeu a une adresse, un APK
+deviendrait possible depuis un poste disposant des outils Android ; cela reste à décider.
 
 ## 5. Sauvegarde, export, import
 
@@ -131,7 +135,27 @@ respectée). L'application installée depuis Chrome offre déjà l'icône, le pl
 - Côté hébergeur : ne pas mettre de cache long sur `sw.js` ni sur `index.html` (le reste est géré par le
   service worker).
 
-## 7. Avant une mise en ligne
+## 7. Publier une nouvelle version, ou retirer le jeu
+
+La mise en ligne ne suit **pas** la branche de travail : pousser sur `dev/cryptic-horror` ne change rien au
+site. Publier est un geste à part, à ne faire qu'avec l'accord du commanditaire.
+
+```bash
+node tools/pages-commit.mjs      # prépare le commit de publication (app/ sans app/dev/) ; ne pousse rien
+git push origin <commit>:refs/heads/gh-pages   # la commande exacte est affichée par l'outil
+```
+
+GitHub reconstruit le site en une minute environ. Les appareils où le jeu est installé téléchargent la
+nouvelle version en arrière-plan et ne l'appliquent jamais pendant une veillée (§ 6).
+
+Pour **retirer** le jeu : sur GitHub, Réglages du dépôt → Pages → « Unpublish site » (ou supprimer la branche
+`gh-pages`). Les appareils où il est déjà installé continuent de fonctionner hors connexion.
+
+Note : le réglage de Pages n'est pas accessible aux outils de développement (interface de programmation
+refusée par l'environnement). GitHub a activé Pages de lui-même à la première poussée de la branche
+`gh-pages` ; tout autre réglage (domaine, retrait) se fait à la main dans les réglages du dépôt.
+
+### Avant une mise en ligne
 
 ```bash
 npm test                         # tests unitaires (dont la vérification de la liste de mise en cache)

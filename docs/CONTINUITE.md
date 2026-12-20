@@ -10,14 +10,15 @@
 |---|---|
 | Mission | Jeu indépendant PWA d'horreur psychologique, cryptique et narrative, « one shot », iPhone et iPad d'abord |
 | Complément du 20/12/2026 | Rendre le jeu compatible Android pour une tablette Samsung Galaxy Tab A9+ (SM-X210) ; améliorer fortement les graphismes et la direction artistique |
-| Statut | **Version candidate 1.1.0 livrée sur la branche de travail** (compatibilité Android, refonte de l'image). En attente d'un essai sur appareil réel et d'une décision d'hébergement |
+| Statut | **Version candidate 1.1.0 livrée sur la branche de travail et mise en ligne** (compatibilité Android, refonte de l'image). En attente d'un essai sur appareil réel |
+| Adresse du jeu | <https://sando33650-sudo.github.io/cryptic-horror-pwa/> — GitHub Pages, branche `gh-pages` (contenu de `app/` seul). Publication autorisée par le créateur le 20/12/2026 |
 | Priorité | P3 (GOV-2026-12-13.1). Ordre direct du créateur en session ; aucun ordre signé ni réservation officielle n'a été fourni |
 | Dépôt | `sando33650-sudo/cryptic-horror-pwa` (accès en écriture confirmé par le créateur) |
-| Branche | `dev/cryptic-horror` (demandée par le créateur). `main` n'a pas été touchée |
+| Branche | `dev/cryptic-horror` (demandée par le créateur). `main` n'a pas été touchée. `gh-pages` : branche de publication, créée le 20/12/2026 |
 | Configuration vérifiée | modèle `claude-fable-5-2`, effort `xhigh` (14/12/2026, revérifiée le 20/12/2026) |
 | Compte cloud | Google Drive `claude.cockpit.agent@gmail.com` |
 | Dossier Drive officiel | **Aucun.** Recherché les 14, 15 et 20 décembre : aucun dossier de projet (les seuls résultats appartiennent à d'autres projets et n'ont pas été touchés). Aucune écriture n'a été faite sur Drive ; ce résumé est tenu dans le dépôt |
-| Interdits sans accord explicite | Fusion dans `main`, pull request, publication, mise en production, dépense, extension de périmètre, suppression définitive — **rien de tout cela n'a été fait** |
+| Interdits sans accord explicite | Fusion dans `main`, pull request, publication, mise en production, dépense, extension de périmètre, suppression définitive — **seule la publication sur GitHub Pages a été faite, sur accord explicite du 20/12/2026** ; rien d'autre |
 
 ## Travaux réalisés
 
@@ -45,6 +46,9 @@
 11. **Nouveaux essais** (20/12) : 27 tests unitaires, 17 essais de bout en bout (dont trois formats de la
     Galaxy Tab A9+ émulée et un essai Android), 37 mesures sonores. Tout passe. Captures examinées à l'œil
     dans six formats.
+12. **Mise en ligne** (20/12, sur accord explicite) : branche `gh-pages` contenant le seul dossier `app/`
+    (sans les pages d'essai), publiée par GitHub Pages. Contenu vérifié en local sous le même chemin avant
+    la poussée ; construction et déploiement réussis côté GitHub.
 
 ## Décisions prises (autonomie créative et technique)
 
@@ -60,6 +64,11 @@
 - **Direction artistique 1.1.0 : « la nuit à la chandelle »** — clair-obscur peint plutôt que gravure ; ni le
   récit, ni les règles, ni le son n'ont été modifiés. Détail dans le dossier SPOILERS (bible artistique).
 - **Un second Retour quitte toujours** : le geste Retour protège d'une sortie involontaire, il ne retient pas.
+- **Publication par une branche à part** (`gh-pages`) plutôt que depuis la branche de travail : pousser du
+  code ne met rien en ligne ; chaque mise en ligne est un geste distinct, soumis à accord. Seul `app/` est
+  publié, pas la documentation.
+- L'interface de réglage de Pages étant refusée par l'environnement, aucun contournement n'a été tenté :
+  GitHub a activé Pages de lui-même à la poussée de la branche `gh-pages`.
 
 ## Livrables et emplacements (branche `dev/cryptic-horror`)
 
@@ -83,14 +92,15 @@ Attention : les fichiers `app/js/locales/` et `app/js/core/night.js` contiennent
 
 ## Travaux en cours
 
-Aucun. La version candidate 1.1.0 est complète et poussée sur `dev/cryptic-horror`.
+Aucun. La version candidate 1.1.0 est complète, poussée sur `dev/cryptic-horror` et en ligne.
 
 ## Prochaines actions (toutes soumises à l'accord du créateur)
 
-1. **Jouer.** Le créateur découvre le jeu ; c'est aussi la première séance humaine.
-2. **Décider d'un hébergement HTTPS** pour l'installer sur la Galaxy Tab, l'iPhone et l'iPad (un site statique
-   suffit ; options décrites dans `docs/INSTALLATION.md`). C'est une publication : elle demande un accord
-   explicite. Sans hébergement, un essai sur la tablette reste possible par câble USB (`docs/INSTALLATION.md`, § 4).
+1. **Installer et jouer.** Ouvrir <https://sando33650-sudo.github.io/cryptic-horror-pwa/> dans Chrome ou Samsung
+   Internet sur la Galaxy Tab (Safari sur iPhone et iPad), installer (`docs/INSTALLATION.md`, § 3 et § 4),
+   jouer. C'est aussi la première séance humaine et le premier chargement réel du site.
+2. **Signaler ce qui ne va pas** sur la tablette (fluidité, mise en page, son) : c'est ce que l'émulation ne
+   pouvait pas montrer.
 3. **Dérouler les listes de contrôle sur appareil réel** (`docs/RAPPORT-DE-TESTS.md`, § 6 et § 7), en priorité
    la fluidité de l'image sur la Galaxy Tab et le son.
 4. Selon le retour : retouches du son à l'écoute, réglages de rythme, éventuel prolongement du récit.
@@ -108,7 +118,9 @@ Aucun. La version candidate 1.1.0 est complète et poussée sur `dev/cryptic-hor
 | Le son n'a été que mesuré, jamais écouté | **Ouvert.** Partie la plus susceptible de demander une retouche |
 | Aucune séance de jeu humaine ; aucun essai avec VoiceOver | **Ouvert** |
 | Durée réelle d'environ une heure (estimation), inférieure à l'ambition « quelques heures » | **Assumé et signalé.** Allonger demanderait une écriture nouvelle |
-| Installation sur tablette ou téléphone impossible sans hébergement HTTPS (hors essai par câble) | **En attente de décision** |
+| Installation sur tablette ou téléphone impossible sans hébergement HTTPS | **Clos.** Jeu en ligne sur GitHub Pages depuis le 20/12/2026 |
+| Site publié non ouvert depuis l'environnement de développement (hôte non autorisé) | **Ouvert.** Déploiement réussi côté GitHub ; contenu vérifié en local sous le même chemin |
+| Adresse publique : quiconque la connaît peut jouer (le dépôt est public lui aussi, documentation à révélations comprise) | **Signalé.** Retrait possible à tout moment (`docs/INSTALLATION.md`, § 7) |
 | Pas d'APK Android (outils inaccessibles : restriction réseau respectée ; hébergement requis) | **Signalé.** La PWA installée couvre le besoin |
 | Pas de dossier Drive officiel ; pas d'ordre signé | **Signalé** ; aucune écriture hors du dépôt autorisé |
 | Certaines sources en ligne inaccessibles depuis l'environnement (restrictions réseau, refus des sites) | **Clos.** Signalé dans le dossier de recherche ; aucune protection contournée |
@@ -125,3 +137,6 @@ Aucun. La version candidate 1.1.0 est complète et poussée sur `dev/cryptic-hor
   l'interface et de l'icône ; adaptation Android (plein écran, Retour, vibrations, installation) ; essais
   relancés et étendus (17 essais de bout en bout) ; documentation et présent résumé mis à jour. Version
   candidate 1.1.0 poussée. Drive revérifié : toujours aucun dossier officiel.
+- **20/12/2026 (suite)** — Accord explicite du créateur pour GitHub Pages. Configuration revérifiée. Branche
+  `gh-pages` préparée (contenu de `app/` seul), vérifiée en local sous le chemin du site, poussée ; Pages
+  activé par GitHub, déploiement réussi. Jeu en ligne.

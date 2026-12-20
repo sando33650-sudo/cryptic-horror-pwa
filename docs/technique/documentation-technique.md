@@ -258,6 +258,7 @@ du dossier de langue.
 | `node tools/build-precache.mjs [--check]` | Écrit (ou vérifie) la liste de mise en cache dans `app/sw.js` |
 | `node tools/make-icons.mjs` | Redessine les icônes (demande Chromium) |
 | `node tools/make-screenshots.mjs` | Refait les deux captures de l'écran-titre du manifeste (demande Chromium) |
+| `node tools/pages-commit.mjs ["message"]` | Prépare le commit de publication GitHub Pages (`app/` sans `app/dev/`, plus `.nojekyll`) ; **ne pousse rien** |
 | `node tools/captures.mjs <dossier> [format] [moments]` | ⚠️ Captures du jeu à treize moments, dans six formats (contrôle à l'œil) |
 | `node tools/sim-balance.mjs [N] [graine]` | ⚠️ Simulation d'équilibrage sur N veillées |
 | `npm test` | Tests unitaires |
